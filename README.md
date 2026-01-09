@@ -1,6 +1,6 @@
 # Search Pulse
 
-[![Deploy to Cloudflare][cloudflarebutton]]
+[![Deploy to Cloudflare][![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mikeschlottig/searchpulse-seo-competitive-intelligence-suite)]
 
 A full-stack chat application built on Cloudflare Workers, featuring a modern React frontend with Tailwind CSS and shadcn/ui, powered by Hono for API routing and Durable Objects for scalable, stateful entity storage (users, chat boards, and messages).
 
@@ -92,7 +92,7 @@ Responses follow `{ success: boolean, data?: T, error?: string }`.
    ```
    Or use the button:
 
-   [![Deploy to Cloudflare][cloudflarebutton]]
+   [![Deploy to Cloudflare][![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mikeschlottig/searchpulse-seo-competitive-intelligence-suite)]
 
 Configure `wrangler.jsonc` for custom bindings/migrations if needed. Assets served as SPA; API routes (`/api/*`) handled by Worker first.
 

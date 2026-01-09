@@ -126,16 +126,18 @@ export interface BacklinkProfile {
   backlinksTrend: { date: string; count: number }[];
   topReferringDomains: ReferringDomain[];
 }
+export type ReportType = 'Domain Overview' | 'Keyword Magic' | 'Site Audit' | 'Backlink Audit' | 'Traffic Analytics';
 export interface ReportHistoryItem {
   id: string;
   domain: string;
   date: string;
-  type: 'Domain Overview' | 'Keyword Magic' | 'Site Audit' | 'Backlink Audit' | 'Traffic Analytics';
+  type: ReportType;
   status: 'Completed' | 'Processing' | 'Failed';
 }
-// Phase 6: AI & Crawler Foundation
+// Phase 6 & 7: AI & Crawler Foundation
+export type AIInsightType = 'summary' | 'recommendations' | 'keywords' | 'backlinks' | 'technical';
 export interface AIInsight {
-  type: 'summary' | 'recommendations';
+  type: AIInsightType;
   title: string;
   points: string[];
 }

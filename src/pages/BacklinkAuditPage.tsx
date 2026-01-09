@@ -3,6 +3,7 @@ import { Link2, Globe, ShieldAlert, Info } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
+import { AIInsights } from "@/components/seo/AIInsights";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -45,6 +46,7 @@ export function BacklinkAuditPage() {
             loading={loading}
             initialQuery={currentDomain}
           />
+          <AIInsights domain={currentDomain} type="backlinks" />
           {loading && !data ? (
             <div className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-6">

@@ -15,11 +15,11 @@ import type {
   ReferringDomain,
   ReportHistoryItem,
   AIInsight,
+  AIInsightType,
   CrawlerConfig,
   CrawlResult
 } from "@shared/types";
 import { CrawlerConfigEntity } from './entities';
-
 function getHash(str: string): number {
   return str.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
 }
@@ -182,20 +182,17 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     const history: ReportHistoryItem[] = [
       { id: '1', domain: 'apple.com', date: '2025-05-10', type: 'Domain Overview', status: 'Completed' },
       { id: '2', domain: 'google.com', date: '2025-05-09', type: 'Site Audit', status: 'Completed' },
-      { id: '3', domain: 'tesla.com', date: '2025-05-08', type: 'Keyword Magic', status: 'Completed' },
+      { id: '3', domain: 'tesla.com', date: '2025-05-08', type: 'Keyword Magic' as any, status: 'Completed' },
       { id: '4', domain: 'openai.com', date: '2025-05-07', type: 'Backlink Audit', status: 'Failed' },
       { id: '5', domain: 'github.com', date: '2025-05-07', type: 'Traffic Analytics', status: 'Completed' },
     ];
     return ok(c, history);
   });
-
-  // Phase 6: AI & Crawler API
   app.get('/api/ai/insights', async (c) => {
     const domain = c.req.query('url') || 'unknown';
-    const type = (c.req.query('type') as 'summary' | 'recommendations') || 'summary';
+    const type = (c.req.query('type') as AIInsightType) || 'summary';
     const hash = getHash(domain);
-    
-    const insights: Record<string, AIInsight> = {
+    const insights: Record<AIInsightType, AIInsight> = {
       summary: {
         type: 'summary',
         title: `SearchPulse Intelligence Summary for ${domain}`,
@@ -213,12 +210,37 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
           `Increase content depth for keywords with KD > 60 to capture transactional intent.`,
           `Acquire high-authority backlinks from ${domain.includes('tech') ? 'technical' : 'industry'} journals to boost E-E-A-T.`
         ]
+      },
+      keywords: {
+        type: 'keywords',
+        title: 'Keyword Strategy Insights',
+        points: [
+          `Targeting long-tail variations of "${domain.split('.')[0]}" could increase traffic by ${15 + (hash % 10)}%.`,
+          `Competitors are outranking you on ${5 + (hash % 5)} high-volume transactional terms.`,
+          `Cluster keywords around "solutions" and "enterprise" to capture high-value commercial intent.`
+        ]
+      },
+      backlinks: {
+        type: 'backlinks',
+        title: 'Backlink Acquisition Strategy',
+        points: [
+          `Focus on acquiring ${hash % 10 + 5} new referring domains in the "Information Technology" niche.`,
+          `Monitor toxic links regularly to maintain an authority score above ${70 + (hash % 10)}.`,
+          `Guest posting on high-DR industry blogs will yield ${10 + (hash % 10)}% growth in organic authority.`
+        ]
+      },
+      technical: {
+        type: 'technical',
+        title: 'Technical SEO Roadmap',
+        points: [
+          `Fixing ${5 + (hash % 10)} critical crawler errors will improve indexation speed by ${20 + (hash % 10)}%.`,
+          `Implementing structured data (Schema.org) will enhance SERP visibility with rich snippets.`,
+          `Reducing server response time to under 200ms is critical for retaining ${hash % 15 + 10}% of mobile visitors.`
+        ]
       }
     };
-
     return ok(c, insights[type] || insights.summary);
   });
-
   app.post('/api/crawler/save', async (c) => {
     const body = await c.req.json();
     if (!body.domain || !body.code) return bad(c, 'Domain and code required');
@@ -231,18 +253,14 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     });
     return ok(c, crawler);
   });
-
   app.post('/api/crawler/exec', async (c) => {
     const { id } = await c.req.json();
     if (!id) return bad(c, 'Crawler ID required');
     const entity = new CrawlerConfigEntity(c.env, id);
     const state = await entity.getState();
-    
-    // Safe validation mock
     if (state.code.includes('eval') || state.code.includes('Function(')) {
       return bad(c, 'Security validation failed: Use of eval is restricted.');
     }
-
     const result: CrawlResult = {
       url: `https://${state.domain}/home`,
       title: `${state.domain.toUpperCase()} - Official Site`,

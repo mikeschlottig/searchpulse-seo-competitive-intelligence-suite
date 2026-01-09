@@ -4,6 +4,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
 import { KeywordMagicTable } from "@/components/seo/KeywordMagicTable";
+import { AIInsights } from "@/components/seo/AIInsights";
 import { api } from "@/lib/api-client";
 import { useSearchStore } from "@/hooks/use-search-store";
 import type { KeywordDetail } from "@shared/types";
@@ -45,7 +46,9 @@ export function KeywordResearchPage() {
             loading={loading}
             initialQuery={currentKeyword}
             placeholder="Enter keyword (e.g. marketing)"
+            searchType="keyword"
           />
+          <AIInsights domain={currentKeyword} type="keywords" />
           {loading && keywords.length === 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-32 rounded-xl" />)}

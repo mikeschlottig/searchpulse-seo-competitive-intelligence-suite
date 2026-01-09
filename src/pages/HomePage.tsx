@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { ExternalLink, ShieldAlert, BarChart, MousePointer2, UserPlus, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -9,35 +9,42 @@ import { TrafficChart } from "@/components/seo/TrafficChart";
 import { KeywordTable } from "@/components/seo/KeywordTable";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { api } from "@/lib/api-client";
+import { useSearchStore } from "@/hooks/use-search-store";
 import type { DomainStats } from "@shared/types";
 import { toast, Toaster } from "sonner";
 export function HomePage() {
+  const currentDomain = useSearchStore((s) => s.currentDomain);
+  const setDomain = useSearchStore((s) => s.setDomain);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<DomainStats | null>(null);
-  const fetchAnalysis = async (domain: string) => {
+  const fetchAnalysis = useCallback(async (domain: string) => {
     if (!domain) return;
     setLoading(true);
     try {
       const result = await api<DomainStats>(`/api/analyze/domain?url=${encodeURIComponent(domain)}`);
       setData(result);
+      if (domain !== currentDomain) {
+        setDomain(domain);
+      }
     } catch (err) {
       toast.error("Failed to fetch domain data. Please try again.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentDomain, setDomain]);
   useEffect(() => {
-    fetchAnalysis("google.com");
-  }, []);
+    fetchAnalysis(currentDomain);
+  }, [currentDomain, fetchAnalysis]);
   return (
     <DashboardLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
         <div className="space-y-8">
-          <DashboardHeader 
-            title="Domain Overview" 
+          <DashboardHeader
+            title="Domain Overview"
             description="Analyze domain authority, traffic, and search performance"
             onSearch={fetchAnalysis}
             loading={loading}
+            initialQuery={currentDomain}
           />
           {!data && loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -47,7 +54,7 @@ export function HomePage() {
             <div className="animate-fade-in space-y-8">
               <div className="flex items-center gap-4">
                 <div className="h-12 w-12 rounded-xl bg-accent flex items-center justify-center font-bold text-lg">
-                  {data.domain[0].toUpperCase()}
+                  {data.domain[0]?.toUpperCase() || "?"}
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold flex items-center gap-2">

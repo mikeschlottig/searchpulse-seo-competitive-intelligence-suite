@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Link2, Globe, ShieldAlert, TrendingUp, Info } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import { Link2, Globe, ShieldAlert, Info } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
@@ -7,26 +7,33 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { api } from "@/lib/api-client";
+import { useSearchStore } from "@/hooks/use-search-store";
 import type { BacklinkProfile } from "@shared/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 export function BacklinkAuditPage() {
+  const currentDomain = useSearchStore((s) => s.currentDomain);
+  const setDomain = useSearchStore((s) => s.setDomain);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<BacklinkProfile | null>(null);
-  const fetchBacklinks = async (domain: string) => {
+  const fetchBacklinks = useCallback(async (domain: string) => {
+    if (!domain) return;
     setLoading(true);
     try {
       const result = await api<BacklinkProfile>(`/api/analyze/backlinks?url=${encodeURIComponent(domain)}`);
       setData(result);
+      if (domain !== currentDomain) {
+        setDomain(domain);
+      }
     } catch (err) {
       toast.error("Failed to fetch backlink profile.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentDomain, setDomain]);
   useEffect(() => {
-    fetchBacklinks("apple.com");
-  }, []);
+    fetchBacklinks(currentDomain);
+  }, [currentDomain, fetchBacklinks]);
   return (
     <DashboardLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -36,6 +43,7 @@ export function BacklinkAuditPage() {
             description="Analyze referring domain authority and link profile growth"
             onSearch={fetchBacklinks}
             loading={loading}
+            initialQuery={currentDomain}
           />
           {loading && !data ? (
             <div className="space-y-8">

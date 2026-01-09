@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Globe, Users, Clock, FileText, Share2, MapPin } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import { Users, Clock, FileText, Share2, MapPin } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
@@ -8,34 +8,42 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
+import { useSearchStore } from "@/hooks/use-search-store";
 import type { TrafficAnalyticsData } from "@shared/types";
 import { toast } from "sonner";
 export function TrafficAnalyticsPage() {
+  const currentDomain = useSearchStore((s) => s.currentDomain);
+  const setDomain = useSearchStore((s) => s.setDomain);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<TrafficAnalyticsData | null>(null);
-  const fetchTrafficData = async (domain: string) => {
+  const fetchTrafficData = useCallback(async (domain: string) => {
+    if (!domain) return;
     setLoading(true);
     try {
       const result = await api<TrafficAnalyticsData>(`/api/analyze/traffic?url=${encodeURIComponent(domain)}`);
       setData(result);
+      if (domain !== currentDomain) {
+        setDomain(domain);
+      }
     } catch (err) {
       toast.error("Failed to fetch traffic analytics.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentDomain, setDomain]);
   useEffect(() => {
-    fetchTrafficData("google.com");
-  }, []);
+    fetchTrafficData(currentDomain);
+  }, [currentDomain, fetchTrafficData]);
   return (
     <DashboardLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
         <div className="space-y-8">
-          <DashboardHeader 
-            title="Traffic Analytics" 
+          <DashboardHeader
+            title="Traffic Analytics"
             description="Deep-dive into audience patterns, engagement, and sources"
             onSearch={fetchTrafficData}
             loading={loading}
+            initialQuery={currentDomain}
           />
           {!data && loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

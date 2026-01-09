@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { ShieldCheck, AlertCircle, Info, CheckCircle2, ChevronRight } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import { AlertCircle, Info, CheckCircle2, ChevronRight } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { HealthGauge, IssueSeverityChart } from "@/components/seo/AuditCharts";
@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
+import { useSearchStore } from "@/hooks/use-search-store";
 import type { SiteAuditData, Severity } from "@shared/types";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -17,22 +18,28 @@ const severityStyles: Record<Severity, { bg: string; text: string; icon: any }> 
   Notice: { bg: "bg-blue-100 dark:bg-blue-900/30", text: "text-blue-700 dark:text-blue-400", icon: Info },
 };
 export function SiteAuditPage() {
+  const currentDomain = useSearchStore((s) => s.currentDomain);
+  const setDomain = useSearchStore((s) => s.setDomain);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<SiteAuditData | null>(null);
-  const performAudit = async (domain: string) => {
+  const performAudit = useCallback(async (domain: string) => {
+    if (!domain) return;
     setLoading(true);
     try {
       const result = await api<SiteAuditData>(`/api/analyze/site-audit?url=${encodeURIComponent(domain)}`);
       setData(result);
+      if (domain !== currentDomain) {
+        setDomain(domain);
+      }
     } catch (err) {
       toast.error("Audit failed. Please check the URL.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentDomain, setDomain]);
   useEffect(() => {
-    performAudit("google.com");
-  }, []);
+    performAudit(currentDomain);
+  }, [currentDomain, performAudit]);
   return (
     <DashboardLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -42,6 +49,7 @@ export function SiteAuditPage() {
             description="Complete technical health check and SEO optimization analysis"
             onSearch={performAudit}
             loading={loading}
+            initialQuery={currentDomain}
           />
           {loading && !data ? (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -80,10 +88,10 @@ export function SiteAuditPage() {
                     <CardDescription>Visual breakdown of technical problems by severity</CardDescription>
                   </CardHeader>
                   <CardContent className="flex flex-col md:flex-row items-center gap-12">
-                    <IssueSeverityChart 
-                      errors={data.totalErrors} 
-                      warnings={data.totalWarnings} 
-                      notices={data.totalNotices} 
+                    <IssueSeverityChart
+                      errors={data.totalErrors}
+                      warnings={data.totalWarnings}
+                      notices={data.totalNotices}
                     />
                     <div className="space-y-4 w-full max-w-sm">
                       <div className="p-4 rounded-xl bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20">

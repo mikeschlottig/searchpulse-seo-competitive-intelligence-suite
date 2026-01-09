@@ -1,32 +1,37 @@
-import React, { useState, useEffect } from "react";
-import { Search, Info, Globe2, BarChart2, MousePointerClick } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import { Info, Globe2, BarChart2, MousePointerClick } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
 import { KeywordMagicTable } from "@/components/seo/KeywordMagicTable";
 import { api } from "@/lib/api-client";
+import { useSearchStore } from "@/hooks/use-search-store";
 import type { KeywordDetail } from "@shared/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 export function KeywordResearchPage() {
+  const currentKeyword = useSearchStore((s) => s.currentKeyword);
+  const setKeyword = useSearchStore((s) => s.setKeyword);
   const [loading, setLoading] = useState(false);
   const [keywords, setKeywords] = useState<KeywordDetail[]>([]);
-  const [query, setQuery] = useState("marketing");
-  const fetchKeywords = async (searchQuery: string) => {
+  const fetchKeywords = useCallback(async (searchQuery: string) => {
+    if (!searchQuery) return;
     setLoading(true);
-    setQuery(searchQuery);
     try {
       const data = await api<KeywordDetail[]>(`/api/analyze/keywords/magic?query=${encodeURIComponent(searchQuery)}`);
       setKeywords(data);
+      if (searchQuery !== currentKeyword) {
+        setKeyword(searchQuery);
+      }
     } catch (err) {
       toast.error("Failed to fetch keyword data.");
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentKeyword, setKeyword]);
   useEffect(() => {
-    fetchKeywords("marketing");
-  }, []);
+    fetchKeywords(currentKeyword);
+  }, [currentKeyword, fetchKeywords]);
   const totalVolume = keywords.reduce((acc, k) => acc + k.volume, 0);
   const avgKD = keywords.length > 0 ? Math.round(keywords.reduce((acc, k) => acc + k.kd, 0) / keywords.length) : 0;
   return (
@@ -38,7 +43,8 @@ export function KeywordResearchPage() {
             description="Find high-potential keywords and analyze search intent"
             onSearch={fetchKeywords}
             loading={loading}
-            initialQuery="marketing"
+            initialQuery={currentKeyword}
+            placeholder="Enter keyword (e.g. marketing)"
           />
           {loading && keywords.length === 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -50,7 +56,7 @@ export function KeywordResearchPage() {
                 <StatCard
                   title="Total Search Volume"
                   value={totalVolume.toLocaleString()}
-                  subtext={`Keywords for "${query}"`}
+                  subtext={`Keywords for "${currentKeyword}"`}
                   icon={<BarChart2 className="h-4 w-4" />}
                 />
                 <StatCard

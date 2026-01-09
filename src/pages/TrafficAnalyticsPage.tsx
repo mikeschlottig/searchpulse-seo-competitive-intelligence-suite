@@ -23,15 +23,12 @@ export function TrafficAnalyticsPage() {
     try {
       const result = await api<TrafficAnalyticsData>(`/api/analyze/traffic?url=${encodeURIComponent(domain)}`);
       setData(result);
-      if (domain !== currentDomain) {
-        setDomain(domain);
-      }
     } catch (err) {
       toast.error("Failed to fetch traffic analytics.");
     } finally {
       setLoading(false);
     }
-  }, [currentDomain, setDomain]);
+  }, []);
   useEffect(() => {
     fetchTrafficData(currentDomain);
   }, [currentDomain, fetchTrafficData]);
@@ -42,7 +39,7 @@ export function TrafficAnalyticsPage() {
           <DashboardHeader
             title="Traffic Analytics"
             description="Deep-dive into audience patterns, engagement, and sources"
-            onSearch={fetchTrafficData}
+            onSearch={setDomain}
             loading={loading}
             initialQuery={currentDomain}
           />

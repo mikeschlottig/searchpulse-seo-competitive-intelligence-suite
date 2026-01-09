@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api-client";
 import { useSearchStore } from "@/hooks/use-search-store";
-import type { ReportHistoryItem, ReportType } from "@shared/types";
+import type { ReportHistoryItem } from "@shared/types";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 export function ReportsHistoryPage() {
@@ -26,28 +26,33 @@ export function ReportsHistoryPage() {
   }, []);
   const handleViewReport = (report: ReportHistoryItem) => {
     const { type, domain } = report;
-    setDomain(domain);
     switch (type) {
       case 'Domain Overview':
+        setDomain(domain);
         navigate('/');
         break;
       case 'Traffic Analytics':
+        setDomain(domain);
         navigate('/traffic-analytics');
         break;
-      case 'Keyword Magic' as any:
-        setKeyword(domain); // Use domain as seed if generic
+      case 'Keyword Magic':
+        setKeyword(domain); 
         navigate('/keyword-research');
         break;
       case 'Local SEO':
+        setDomain(domain);
         navigate('/local-seo');
         break;
       case 'Site Audit':
+        setDomain(domain);
         navigate('/site-audit');
         break;
       case 'Backlink Audit':
+        setDomain(domain);
         navigate('/backlink-audit');
         break;
       default:
+        setDomain(domain);
         navigate('/');
     }
     toast.success(`Opening ${type} for ${domain}`);

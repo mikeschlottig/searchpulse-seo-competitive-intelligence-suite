@@ -32,15 +32,12 @@ export function SiteAuditPage() {
     try {
       const result = await api<SiteAuditData>(`/api/analyze/site-audit?url=${encodeURIComponent(domain)}`);
       setData(result);
-      if (domain !== currentDomain) {
-        setDomain(domain);
-      }
     } catch (err) {
       toast.error("Audit failed. Please check the URL.");
     } finally {
       setLoading(false);
     }
-  }, [currentDomain, setDomain]);
+  }, []);
   useEffect(() => {
     performAudit(currentDomain);
   }, [currentDomain, performAudit]);
@@ -51,7 +48,7 @@ export function SiteAuditPage() {
           <DashboardHeader
             title="Site Audit"
             description="Complete technical health check and SEO optimization analysis"
-            onSearch={performAudit}
+            onSearch={setDomain}
             loading={loading}
             initialQuery={currentDomain}
           />

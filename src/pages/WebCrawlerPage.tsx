@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Editor } from "@monaco-editor/react";
+import Editor from "@monaco-editor/react";
 import { api } from "@/lib/api-client";
 import { useSearchStore } from "@/hooks/use-search-store";
 import { useTheme } from "@/hooks/use-theme";

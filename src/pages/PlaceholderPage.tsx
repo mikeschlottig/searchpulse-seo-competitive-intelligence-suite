@@ -1,1 +1,3 @@
-// File marked for deletion
+export default function PlaceholderPage() {
+  return null;
+}

@@ -27,15 +27,12 @@ export function KeywordResearchPage() {
     try {
       const data = await api<KeywordDetail[]>(`/api/analyze/keywords/magic?query=${encodeURIComponent(searchQuery)}`);
       setKeywords(data);
-      if (searchQuery !== currentKeyword) {
-        setKeyword(searchQuery);
-      }
     } catch (err) {
       toast.error("Failed to fetch keyword data.");
     } finally {
       setLoading(false);
     }
-  }, [currentKeyword, setKeyword]);
+  }, []);
   useEffect(() => {
     fetchKeywords(currentKeyword);
   }, [currentKeyword, fetchKeywords]);
@@ -89,7 +86,7 @@ export function KeywordResearchPage() {
           <DashboardHeader
             title="Keyword Magic Tool"
             description="Find high-potential keywords and analyze search intent"
-            onSearch={fetchKeywords}
+            onSearch={setKeyword}
             loading={loading}
             initialQuery={currentKeyword}
             placeholder="Enter keyword (e.g. marketing)"
@@ -116,8 +113,8 @@ export function KeywordResearchPage() {
                     Showing {filteredKeywords.length} of {keywords.length} results
                   </div>
                 </div>
-                <KeywordMagicTable 
-                  keywords={filteredKeywords} 
+                <KeywordMagicTable
+                  keywords={filteredKeywords}
                   globalFilter={globalFilter}
                   onGlobalFilterChange={setGlobalFilter}
                 />

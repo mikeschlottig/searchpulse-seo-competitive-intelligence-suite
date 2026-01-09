@@ -26,15 +26,12 @@ export function BacklinkAuditPage() {
     try {
       const result = await api<BacklinkProfile>(`/api/analyze/backlinks?url=${encodeURIComponent(domain)}`);
       setData(result);
-      if (domain !== currentDomain) {
-        setDomain(domain);
-      }
     } catch (err) {
       toast.error("Failed to fetch backlink profile.");
     } finally {
       setLoading(false);
     }
-  }, [currentDomain, setDomain]);
+  }, []);
   useEffect(() => {
     fetchBacklinks(currentDomain);
   }, [currentDomain, fetchBacklinks]);
@@ -97,7 +94,7 @@ export function BacklinkAuditPage() {
           <DashboardHeader
             title="Backlink Audit"
             description="Analyze referring domain authority and link profile growth"
-            onSearch={fetchBacklinks}
+            onSearch={setDomain}
             loading={loading}
             initialQuery={currentDomain}
             actions={actions}

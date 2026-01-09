@@ -24,15 +24,12 @@ export function HomePage() {
     try {
       const result = await api<DomainStats>(`/api/analyze/domain?url=${encodeURIComponent(domain)}`);
       setData(result);
-      if (domain !== currentDomain) {
-        setDomain(domain);
-      }
     } catch (err) {
       toast.error("Failed to fetch domain data. Please try again.");
     } finally {
       setLoading(false);
     }
-  }, [currentDomain, setDomain]);
+  }, []);
   useEffect(() => {
     fetchAnalysis(currentDomain);
   }, [currentDomain, fetchAnalysis]);
@@ -43,7 +40,7 @@ export function HomePage() {
           <DashboardHeader
             title="Domain Overview"
             description="Analyze domain authority, traffic, and search performance"
-            onSearch={fetchAnalysis}
+            onSearch={setDomain}
             loading={loading}
             initialQuery={currentDomain}
           />
@@ -98,9 +95,9 @@ export function HomePage() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <Card className="lg:col-span-2 border-border/50">
                   <div className="p-1">
-                    <AIInsights 
-                      domain={data.domain} 
-                      type="summary" 
+                    <AIInsights
+                      domain={data.domain}
+                      type="summary"
                     />
                   </div>
                   <CardHeader>

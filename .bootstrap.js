@@ -80,7 +80,8 @@ function runSetupCommands() {
     const commands = [
     "bun add zustand",
     "bun add @monaco-editor/react",
-    "bun add @tanstack/react-table jspdf html2canvas"
+    "bun add @tanstack/react-table jspdf html2canvas",
+    "bun add lucide-react"
 ];
     
     if (commands.length === 0) {

@@ -2,130 +2,125 @@ import { Hono } from "hono";
 import type { Env } from './core-utils';
 import { UserEntity, ChatBoardEntity } from "./entities";
 import { ok, bad, notFound, isStr } from './core-utils';
-import type { DomainStats, Keyword, TrafficDataPoint, IntentType, TrafficAnalyticsData } from "@shared/types";
-// Deterministic mock generator based on domain string hash
-function generateDomainData(domain: string): DomainStats {
-  const hash = domain.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  const seed = (val: number) => ((hash * val) % 1000) / 1000;
-  const authorityScore = Math.floor(seed(7) * 100);
-  const organicTraffic = Math.floor(seed(13) * 500000);
-  const organicKeywords = Math.floor(seed(17) * 20000);
-  const backlinks = Math.floor(seed(19) * 1000000);
-  const paidTraffic = Math.floor(seed(23) * 50000);
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const trafficTrend: TrafficDataPoint[] = months.map((m, i) => ({
-    date: m,
-    organic: Math.floor(organicTraffic * (0.8 + seed(i + 1) * 0.4)),
-    paid: Math.floor(paidTraffic * (0.7 + seed(i + 2) * 0.6))
-  }));
-  const intents: IntentType[] = ['Informational', 'Commercial', 'Transactional', 'Navigational'];
-  const topKeywords: Keyword[] = Array.from({ length: 10 }).map((_, i) => ({
-    term: `${domain.split('.')[0]} ${['pricing', 'features', 'reviews', 'login', 'api', 'docs', 'vs', 'alternatives', 'demo', 'guide'][i]}`,
-    position: Math.floor(seed(i + 5) * 10) + 1,
-    volume: Math.floor(seed(i + 10) * 10000),
-    kd: Math.floor(seed(i + 15) * 100),
-    intent: intents[Math.floor(seed(i + 20) * 4)],
-    cpc: Number((seed(i + 25) * 5).toFixed(2))
-  }));
-  return {
-    domain,
-    authorityScore,
-    organicTraffic,
-    organicKeywords,
-    backlinks,
-    paidTraffic,
-    trafficTrend,
-    topKeywords
-  };
+import type { 
+  DomainStats, 
+  Keyword, 
+  KeywordDetail, 
+  TrafficDataPoint, 
+  IntentType, 
+  TrafficAnalyticsData,
+  CompetitorOverview,
+  CompetitivePosition
+} from "@shared/types";
+function getHash(str: string): number {
+  return str.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
 }
-function generateTrafficAnalytics(domain: string): TrafficAnalyticsData {
-  const hash = domain.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+function generateKeywordsMagic(query: string): KeywordDetail[] {
+  const hash = getHash(query);
   const seed = (val: number) => ((hash * val) % 1000) / 1000;
-  const sources = [
-    { name: 'Direct', value: Math.floor(seed(1) * 30) + 10, color: '#FF642D' },
-    { name: 'Organic Search', value: Math.floor(seed(2) * 40) + 20, color: '#2C3E50' },
-    { name: 'Social', value: Math.floor(seed(3) * 15) + 5, color: '#00D1B2' },
-    { name: 'Referral', value: Math.floor(seed(4) * 15) + 5, color: '#F39C12' },
-  ];
-  const devices = [
-    { device: 'Desktop', percentage: Math.floor(seed(5) * 40) + 40 },
-    { device: 'Mobile', percentage: Math.floor(seed(6) * 30) + 10 },
-    { device: 'Tablet', percentage: 100 - (Math.floor(seed(5) * 40) + 40) - (Math.floor(seed(6) * 30) + 10) },
-  ];
-  const geoDistribution = [
-    { country: 'United States', code: 'US', percentage: 35, sessions: 120500 },
-    { country: 'United Kingdom', code: 'GB', percentage: 12, sessions: 42300 },
-    { country: 'Germany', code: 'DE', percentage: 8, sessions: 28400 },
-    { country: 'Canada', code: 'CA', percentage: 7, sessions: 24100 },
-    { country: 'France', code: 'FR', percentage: 5, sessions: 18200 },
-  ];
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const totalSessions = 450000;
-  return {
-    domain,
-    bounceRate: Number((45 + seed(10) * 15).toFixed(2)),
-    avgSessionDuration: `${Math.floor(seed(11) * 3) + 2}m ${Math.floor(seed(12) * 60)}s`,
-    pagesPerSession: Number((2.1 + seed(13) * 1.5).toFixed(1)),
-    totalSessions,
-    sources,
-    devices,
-    geoDistribution,
-    historicalTraffic: months.map((m, i) => ({
-      date: m,
-      sessions: Math.floor(totalSessions * (0.08 + seed(i + 50) * 0.04))
+  const intents: IntentType[] = ['Informational', 'Commercial', 'Transactional', 'Navigational'];
+  const modifiers = ['best', 'how to', 'review', 'guide', 'vs', 'pricing', 'features', 'alternatives', 'top', 'free'];
+  return Array.from({ length: 50 }).map((_, i) => {
+    const s = seed(i + 1);
+    const term = i < modifiers.length ? `${modifiers[i]} ${query}` : `${query} ${modifiers[i % modifiers.length]} ${i}`;
+    return {
+      term,
+      position: Math.floor(s * 90) + 1,
+      volume: Math.floor(s * 50000) + 100,
+      kd: Math.floor(s * 100),
+      intent: intents[Math.floor(s * 4)],
+      cpc: Number((s * 12).toFixed(2)),
+      trend: Array.from({ length: 12 }).map((_, ti) => Math.floor(seed(ti + i) * 1000)),
+      searchVolumeGrowth: Number((s * 40 - 20).toFixed(1)),
+      clickPotential: Math.floor(s * 100)
+    };
+  });
+}
+function generateCompetitors(domain: string): { competitors: CompetitorOverview[], positions: CompetitivePosition[] } {
+  const hash = getHash(domain);
+  const seed = (val: number) => ((hash * val) % 1000) / 1000;
+  const competitorNames = ['Competitor Alpha', 'MarketLeader.com', 'GlobalTech', 'InnovateSoft', 'PrimeSEO', 'SearchMaster'];
+  const competitors: CompetitorOverview[] = competitorNames.map((name, i) => {
+    const s = seed(i + 5);
+    return {
+      id: `comp-${i}`,
+      name,
+      authority: Math.floor(s * 40) + 50,
+      traffic: Math.floor(s * 1000000) + 100000,
+      commonKeywords: Math.floor(s * 5000) + 500,
+      marketShare: Number((s * 15 + 2).toFixed(1))
+    };
+  });
+  const positions: CompetitivePosition[] = [
+    { domain, keywords: 12500, traffic: 450000, authority: 72, isMain: true },
+    ...competitors.map(c => ({
+      domain: c.name,
+      keywords: c.commonKeywords * 3,
+      traffic: c.traffic,
+      authority: c.authority
     }))
-  };
+  ];
+  return { competitors, positions };
 }
 export function userRoutes(app: Hono<{ Bindings: Env }>) {
   app.get('/api/analyze/domain', async (c) => {
     const domain = c.req.query('url');
     if (!domain) return bad(c, 'Domain URL is required');
-    const data = generateDomainData(domain.toLowerCase());
-    return ok(c, data);
+    const hash = getHash(domain);
+    const seed = (val: number) => ((hash * val) % 1000) / 1000;
+    const trafficTrend: TrafficDataPoint[] = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m, i) => ({
+      date: m,
+      organic: Math.floor(250000 * (0.8 + seed(i + 1) * 0.4)),
+      paid: Math.floor(40000 * (0.7 + seed(i + 2) * 0.6))
+    }));
+    return ok(c, {
+      domain,
+      authorityScore: Math.floor(seed(7) * 100),
+      organicTraffic: 250000,
+      organicKeywords: 12500,
+      backlinks: 850000,
+      paidTraffic: 40000,
+      trafficTrend,
+      topKeywords: generateKeywordsMagic(domain).slice(0, 10)
+    });
+  });
+  app.get('/api/analyze/keywords/magic', async (c) => {
+    const query = c.req.query('query');
+    if (!query) return bad(c, 'Query is required');
+    return ok(c, generateKeywordsMagic(query.toLowerCase()));
+  });
+  app.get('/api/analyze/competitors', async (c) => {
+    const url = c.req.query('url');
+    if (!url) return bad(c, 'URL is required');
+    return ok(c, generateCompetitors(url.toLowerCase()));
   });
   app.get('/api/analyze/traffic', async (c) => {
     const domain = c.req.query('url');
     if (!domain) return bad(c, 'Domain URL is required');
-    const data = generateTrafficAnalytics(domain.toLowerCase());
-    return ok(c, data);
+    const hash = getHash(domain);
+    const seed = (val: number) => ((hash * val) % 1000) / 1000;
+    const sources = [
+      { name: 'Direct', value: 25, color: '#FF642D' },
+      { name: 'Organic Search', value: 45, color: '#2C3E50' },
+      { name: 'Social', value: 15, color: '#00D1B2' },
+      { name: 'Referral', value: 15, color: '#F39C12' },
+    ];
+    const geoDistribution = [
+      { country: 'United States', code: 'US', percentage: 35, sessions: 120500 },
+      { country: 'United Kingdom', code: 'GB', percentage: 12, sessions: 42300 },
+      { country: 'Germany', code: 'DE', percentage: 8, sessions: 28400 },
+    ];
+    return ok(c, {
+      domain,
+      bounceRate: 42.5,
+      avgSessionDuration: "3m 45s",
+      pagesPerSession: 2.8,
+      totalSessions: 450000,
+      sources,
+      devices: [{ device: 'Desktop', percentage: 65 }, { device: 'Mobile', percentage: 30 }, { device: 'Tablet', percentage: 5 }],
+      geoDistribution,
+      historicalTraffic: Array.from({ length: 12 }).map((_, i) => ({ date: `Month ${i+1}`, sessions: 40000 + i * 2000 }))
+    });
   });
-  app.get('/api/test', (c) => c.json({ success: true, data: { name: 'CF Workers Demo' }}));
-  app.get('/api/users', async (c) => {
-    await UserEntity.ensureSeed(c.env);
-    const cq = c.req.query('cursor');
-    const lq = c.req.query('limit');
-    const page = await UserEntity.list(c.env, cq ?? null, lq ? Math.max(1, (Number(lq) | 0)) : undefined);
-    return ok(c, page);
-  });
-  app.post('/api/users', async (c) => {
-    const { name } = (await c.req.json()) as { name?: string };
-    if (!name?.trim()) return bad(c, 'name required');
-    return ok(c, await UserEntity.create(c.env, { id: crypto.randomUUID(), name: name.trim() }));
-  });
-  app.get('/api/chats', async (c) => {
-    await ChatBoardEntity.ensureSeed(c.env);
-    const cq = c.req.query('cursor');
-    const lq = c.req.query('limit');
-    const page = await ChatBoardEntity.list(c.env, cq ?? null, lq ? Math.max(1, (Number(lq) | 0)) : undefined);
-    return ok(c, page);
-  });
-  app.post('/api/chats', async (c) => {
-    const { title } = (await c.req.json()) as { title?: string };
-    if (!title?.trim()) return bad(c, 'title required');
-    const created = await ChatBoardEntity.create(c.env, { id: crypto.randomUUID(), title: title.trim(), messages: [] });
-    return ok(c, { id: created.id, title: created.title });
-  });
-  app.get('/api/chats/:chatId/messages', async (c) => {
-    const chat = new ChatBoardEntity(c.env, c.req.param('chatId'));
-    if (!await chat.exists()) return notFound(c, 'chat not found');
-    return ok(c, await chat.listMessages());
-  });
-  app.post('/api/chats/:chatId/messages', async (c) => {
-    const chatId = c.req.param('chatId');
-    const { userId, text } = (await c.req.json()) as { userId?: string; text?: string };
-    if (!isStr(userId) || !text?.trim()) return bad(c, 'userId and text required');
-    const chat = new ChatBoardEntity(c.env, chatId);
-    if (!await chat.exists()) return notFound(c, 'chat not found');
-    return ok(c, await chat.sendMessage(userId, text.trim()));
-  });
+  app.get('/api/health', (c) => c.json({ success: true, data: { status: 'healthy' } }));
 }

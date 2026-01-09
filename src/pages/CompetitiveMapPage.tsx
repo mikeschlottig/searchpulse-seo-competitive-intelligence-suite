@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { Swords, Target, Layers } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Users, Swords, TrendingUp, Target, Layers } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
@@ -7,33 +7,26 @@ import { MarketPositionBubbleChart } from "@/components/seo/CompetitionCharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api-client";
-import { useSearchStore } from "@/hooks/use-search-store";
 import type { CompetitorOverview, CompetitivePosition } from "@shared/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 export function CompetitiveMapPage() {
-  const currentDomain = useSearchStore((s) => s.currentDomain);
-  const setDomain = useSearchStore((s) => s.setDomain);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<{ competitors: CompetitorOverview[], positions: CompetitivePosition[] } | null>(null);
-  const fetchCompetition = useCallback(async (domain: string) => {
-    if (!domain) return;
+  const fetchCompetition = async (domain: string) => {
     setLoading(true);
     try {
       const result = await api<{ competitors: CompetitorOverview[], positions: CompetitivePosition[] }>(`/api/analyze/competitors?url=${encodeURIComponent(domain)}`);
       setData(result);
-      if (domain !== currentDomain) {
-        setDomain(domain);
-      }
     } catch (err) {
       toast.error("Failed to fetch competitive data.");
     } finally {
       setLoading(false);
     }
-  }, [currentDomain, setDomain]);
+  };
   useEffect(() => {
-    fetchCompetition(currentDomain);
-  }, [currentDomain, fetchCompetition]);
+    fetchCompetition("google.com");
+  }, []);
   return (
     <DashboardLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
@@ -43,7 +36,6 @@ export function CompetitiveMapPage() {
             description="Visualize market share and compare domain performance against rivals"
             onSearch={fetchCompetition}
             loading={loading}
-            initialQuery={currentDomain}
           />
           {loading && !data ? (
             <div className="space-y-8">
@@ -120,9 +112,9 @@ export function CompetitiveMapPage() {
                             <div className="flex items-center justify-end gap-2">
                               <span className="font-mono text-xs">{comp.marketShare}%</span>
                               <div className="h-1.5 w-16 rounded-full bg-accent">
-                                <div
-                                  className="h-full rounded-full bg-primary"
-                                  style={{ width: `${comp.marketShare * 5}%` }}
+                                <div 
+                                  className="h-full rounded-full bg-primary" 
+                                  style={{ width: `${comp.marketShare * 5}%` }} 
                                 />
                               </div>
                             </div>

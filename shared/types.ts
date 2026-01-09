@@ -28,6 +28,11 @@ export interface Keyword {
   intent: IntentType;
   cpc: number;
 }
+export interface KeywordDetail extends Keyword {
+  trend: number[];
+  searchVolumeGrowth: number;
+  clickPotential: number;
+}
 export interface TrafficDataPoint {
   date: string;
   organic: number;
@@ -42,6 +47,22 @@ export interface DomainStats {
   paidTraffic: number;
   trafficTrend: TrafficDataPoint[];
   topKeywords: Keyword[];
+}
+// Competitive Intelligence
+export interface CompetitorOverview {
+  id: string;
+  name: string;
+  authority: number;
+  traffic: number;
+  commonKeywords: number;
+  marketShare: number;
+}
+export interface CompetitivePosition {
+  domain: string;
+  keywords: number;
+  traffic: number;
+  authority: number;
+  isMain?: boolean;
 }
 // Traffic Analytics Specifics
 export interface TrafficSource {

@@ -11,8 +11,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
 import '@/index.css'
+import '@/App.css'
 import { HomePage } from '@/pages/HomePage'
 import { TrafficAnalyticsPage } from '@/pages/TrafficAnalyticsPage'
+import { KeywordResearchPage } from '@/pages/KeywordResearchPage'
+import { CompetitiveMapPage } from '@/pages/CompetitiveMapPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
@@ -28,7 +31,12 @@ const router = createBrowserRouter([
   },
   {
     path: "/keyword-research",
-    element: <PlaceholderPage title="Keyword Research" />,
+    element: <KeywordResearchPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/competitive-map",
+    element: <CompetitiveMapPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {

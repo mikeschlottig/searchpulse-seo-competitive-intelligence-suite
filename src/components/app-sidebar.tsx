@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BarChart3, Search, Globe, Link2, Settings, ShieldCheck, Zap, Database } from "lucide-react";
+import { BarChart3, Search, Globe, Link2, Settings, ShieldCheck, Zap, Database, Swords } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -19,6 +19,7 @@ export function AppSidebar(): JSX.Element {
     { title: "Domain Overview", icon: BarChart3, path: "/" },
     { title: "Traffic Analytics", icon: Globe, path: "/traffic-analytics" },
     { title: "Keyword Research", icon: Search, path: "/keyword-research" },
+    { title: "Competitive Map", icon: Swords, path: "/competitive-map" },
     { title: "Backlink Audit", icon: Link2, path: "/backlink-audit" },
     { title: "Site Audit", icon: ShieldCheck, path: "/site-audit" },
   ];
@@ -56,12 +57,12 @@ export function AppSidebar(): JSX.Element {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Reports History" isActive={location.pathname === "/reports-history"}>
-                <Link to="/reports-history"><Database /> <span>Reports History</span></Link>
+                <Link to="/reports-history"><Database className="h-4 w-4" /> <span>Reports History</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild tooltip="Settings" isActive={location.pathname === "/configuration"}>
-                <Link to="/configuration"><Settings /> <span>Configuration</span></Link>
+                <Link to="/configuration"><Settings className="h-4 w-4" /> <span>Configuration</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

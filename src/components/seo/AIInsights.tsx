@@ -1,27 +1,16 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Sparkles, BrainCircuit, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
 import { api } from "@/lib/api-client";
-import type { AIInsight, AIInsightType } from "@shared/types";
+import type { AIInsight } from "@shared/types";
 import { cn } from "@/lib/utils";
 interface AIInsightsProps {
   domain: string;
-  type: AIInsightType;
+  type: 'summary' | 'recommendations';
   className?: string;
 }
-const getTitle = (type: AIInsightType, insightTitle?: string) => {
-  if (insightTitle) return insightTitle;
-  switch (type) {
-    case 'summary': return "AI Analysis";
-    case 'recommendations': return "AI Recommendations";
-    case 'keywords': return "Keyword Strategy";
-    case 'backlinks': return "Link Building Insights";
-    case 'technical': return "Technical SEO Analysis";
-    default: return "AI Intelligence";
-  }
-};
 export function AIInsights({ domain, type, className }: AIInsightsProps) {
   const [loading, setLoading] = useState(false);
   const [insight, setInsight] = useState<AIInsight | null>(null);
@@ -48,7 +37,7 @@ export function AIInsights({ domain, type, className }: AIInsightsProps) {
       <CardHeader className="relative z-10">
         <CardTitle className="flex items-center gap-2 text-lg font-bold">
           <Sparkles className="h-5 w-5 text-orange-500 animate-pulse" />
-          {getTitle(type, insight?.title)}
+          {insight?.title || (type === 'summary' ? "AI Analysis" : "AI Recommendations")}
         </CardTitle>
       </CardHeader>
       <CardContent className="relative z-10">
@@ -60,7 +49,7 @@ export function AIInsights({ domain, type, className }: AIInsightsProps) {
               <Skeleton className="h-4 w-[85%] bg-primary/10" />
             </div>
           ) : insight ? (
-            <motion.ul
+            <motion.ul 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className="space-y-4"

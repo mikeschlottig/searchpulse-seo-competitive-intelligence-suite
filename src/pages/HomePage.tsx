@@ -7,6 +7,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatCard } from "@/components/seo/StatCard";
 import { TrafficChart } from "@/components/seo/TrafficChart";
 import { KeywordTable } from "@/components/seo/KeywordTable";
+import { AIInsights } from "@/components/seo/AIInsights";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { api } from "@/lib/api-client";
 import { useSearchStore } from "@/hooks/use-search-store";
@@ -96,6 +97,12 @@ export function HomePage() {
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <Card className="lg:col-span-2 border-border/50">
+                  <div className="p-1">
+                    <AIInsights 
+                      domain={data.domain} 
+                      type="summary" 
+                    />
+                  </div>
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <div>

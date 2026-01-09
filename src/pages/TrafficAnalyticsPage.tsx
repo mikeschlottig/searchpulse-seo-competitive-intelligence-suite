@@ -5,6 +5,7 @@ import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
 import { SourceDonut, DeviceDistribution } from "@/components/seo/DistributionCharts";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { AIInsights } from "@/components/seo/AIInsights";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
@@ -57,6 +58,7 @@ export function TrafficAnalyticsPage() {
                 <StatCard title="Pages / Session" value={data.pagesPerSession} subtext="Engagement" trend={1.2} icon={<FileText className="h-4 w-4" />} />
                 <StatCard title="Total Sessions" value={data.totalSessions.toLocaleString()} subtext="Monthly reach" trend={10.8} icon={<Users className="h-4 w-4" />} />
               </div>
+              <AIInsights domain={data.domain} type="recommendations" />
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <Card className="border-border/50">
                   <CardHeader>

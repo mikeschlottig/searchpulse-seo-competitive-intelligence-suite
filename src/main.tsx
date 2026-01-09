@@ -19,6 +19,7 @@ import { CompetitiveMapPage } from '@/pages/CompetitiveMapPage'
 import { SiteAuditPage } from '@/pages/SiteAuditPage'
 import { BacklinkAuditPage } from '@/pages/BacklinkAuditPage'
 import { ReportsHistoryPage } from '@/pages/ReportsHistoryPage'
+import { WebCrawlerPage } from '@/pages/WebCrawlerPage'
 import { ConfigurationPage } from '@/pages/ConfigurationPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
@@ -50,6 +51,11 @@ const router = createBrowserRouter([
   {
     path: "/site-audit",
     element: <SiteAuditPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/crawler",
+    element: <WebCrawlerPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {

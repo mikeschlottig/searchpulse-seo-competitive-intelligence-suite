@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { BarChart3, Search, Globe, Link2, Settings, ShieldCheck, Zap, Database, Swords } from "lucide-react";
+import { BarChart3, Search, Globe, Link2, Settings, ShieldCheck, Zap, Database, Swords, Terminal } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -22,6 +22,7 @@ export function AppSidebar(): JSX.Element {
     { title: "Competitive Map", icon: Swords, path: "/competitive-map" },
     { title: "Backlink Audit", icon: Link2, path: "/backlink-audit" },
     { title: "Site Audit", icon: ShieldCheck, path: "/site-audit" },
+    { title: "Web Crawler", icon: Terminal, path: "/crawler" },
   ];
   return (
     <Sidebar className="border-r border-border/50">

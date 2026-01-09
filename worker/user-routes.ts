@@ -13,8 +13,13 @@ import type {
   SiteAuditIssue,
   BacklinkProfile,
   ReferringDomain,
-  ReportHistoryItem
+  ReportHistoryItem,
+  AIInsight,
+  CrawlerConfig,
+  CrawlResult
 } from "@shared/types";
+import { CrawlerConfigEntity } from './entities';
+
 function getHash(str: string): number {
   return str.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
 }
@@ -182,5 +187,70 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
       { id: '5', domain: 'github.com', date: '2025-05-07', type: 'Traffic Analytics', status: 'Completed' },
     ];
     return ok(c, history);
+  });
+
+  // Phase 6: AI & Crawler API
+  app.get('/api/ai/insights', async (c) => {
+    const domain = c.req.query('url') || 'unknown';
+    const type = (c.req.query('type') as 'summary' | 'recommendations') || 'summary';
+    const hash = getHash(domain);
+    
+    const insights: Record<string, AIInsight> = {
+      summary: {
+        type: 'summary',
+        title: `SearchPulse Intelligence Summary for ${domain}`,
+        points: [
+          `${domain} exhibits strong technical foundation with a health score above ${75 + (hash % 15)}%.`,
+          `Primary traffic driver is Organic Search, contributing ${40 + (hash % 20)}% of total volume.`,
+          `Current keyword positioning suggests high authority in the "${domain.split('.')[0]}" niche.`
+        ]
+      },
+      recommendations: {
+        type: 'recommendations',
+        title: `Strategic AI Recommendations`,
+        points: [
+          `Optimize Core Web Vitals for mobile users to reduce bounce rate from ${35 + (hash % 10)}%.`,
+          `Increase content depth for keywords with KD > 60 to capture transactional intent.`,
+          `Acquire high-authority backlinks from ${domain.includes('tech') ? 'technical' : 'industry'} journals to boost E-E-A-T.`
+        ]
+      }
+    };
+
+    return ok(c, insights[type] || insights.summary);
+  });
+
+  app.post('/api/crawler/save', async (c) => {
+    const body = await c.req.json();
+    if (!body.domain || !body.code) return bad(c, 'Domain and code required');
+    const id = body.id || `crawl-${getHash(body.domain)}`;
+    const crawler = await CrawlerConfigEntity.create(c.env, {
+      id,
+      domain: body.domain,
+      code: body.code,
+      status: 'Idle'
+    });
+    return ok(c, crawler);
+  });
+
+  app.post('/api/crawler/exec', async (c) => {
+    const { id } = await c.req.json();
+    if (!id) return bad(c, 'Crawler ID required');
+    const entity = new CrawlerConfigEntity(c.env, id);
+    const state = await entity.getState();
+    
+    // Safe validation mock
+    if (state.code.includes('eval') || state.code.includes('Function(')) {
+      return bad(c, 'Security validation failed: Use of eval is restricted.');
+    }
+
+    const result: CrawlResult = {
+      url: `https://${state.domain}/home`,
+      title: `${state.domain.toUpperCase()} - Official Site`,
+      metaDescription: `Discover the latest trends on ${state.domain}. Industry leading insights and more.`,
+      h1: `Welcome to ${state.domain}`,
+      status: 200,
+      timestamp: Date.now()
+    };
+    return ok(c, result);
   });
 }

@@ -133,3 +133,24 @@ export interface ReportHistoryItem {
   type: 'Domain Overview' | 'Keyword Magic' | 'Site Audit' | 'Backlink Audit' | 'Traffic Analytics';
   status: 'Completed' | 'Processing' | 'Failed';
 }
+// Phase 6: AI & Crawler Foundation
+export interface AIInsight {
+  type: 'summary' | 'recommendations';
+  title: string;
+  points: string[];
+}
+export interface CrawlerConfig {
+  id: string;
+  domain: string;
+  code: string;
+  lastRun?: number;
+  status: 'Idle' | 'Running' | 'Failed' | 'Completed';
+}
+export interface CrawlResult {
+  url: string;
+  title: string;
+  metaDescription: string;
+  h1: string;
+  status: number;
+  timestamp: number;
+}

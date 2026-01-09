@@ -14,6 +14,7 @@ interface DashboardHeaderProps {
   placeholder?: string;
   showSearch?: boolean;
   searchType?: 'domain' | 'keyword';
+  actions?: React.ReactNode;
 }
 export function DashboardHeader({
   title,
@@ -23,7 +24,8 @@ export function DashboardHeader({
   initialQuery = "",
   placeholder = "Enter domain (e.g. apple.com)",
   showSearch = true,
-  searchType = 'domain'
+  searchType = 'domain',
+  actions
 }: DashboardHeaderProps) {
   const [query, setQuery] = useState(initialQuery);
   const recentDomains = useSearchStore(s => s.recentDomains);
@@ -120,6 +122,9 @@ export function DashboardHeader({
           <Button type="submit" disabled={loading} className="btn-gradient px-6">
             {loading ? "Analyzing..." : "Analyze"}
           </Button>
+          {actions && (
+            <div className="ml-2 border-l pl-4 hidden md:flex items-center gap-2">{actions}</div>
+          )}
         </form>
       )}
     </div>

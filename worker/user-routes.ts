@@ -20,11 +20,11 @@ import type {
   CrawlResult
 } from "@shared/types";
 import { CrawlerConfigEntity } from './entities';
-function getHash(str: string): number {
-  return str.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+function getHash(str: string, seed: string = ''): number {
+  return (str + seed).split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
 }
-function generateKeywordsMagic(query: string): KeywordDetail[] {
-  const hash = getHash(query);
+function generateKeywordsMagic(query: string, seedVal: string = ''): KeywordDetail[] {
+  const hash = getHash(query, seedVal);
   const seed = (val: number) => ((hash * val) % 1000) / 1000;
   const intents: IntentType[] = ['Informational', 'Commercial', 'Transactional', 'Navigational'];
   const modifiers = ['best', 'how to', 'review', 'guide', 'vs', 'pricing', 'features', 'alternatives', 'top', 'free'];
@@ -44,8 +44,8 @@ function generateKeywordsMagic(query: string): KeywordDetail[] {
     };
   });
 }
-function generateCompetitors(domain: string): { competitors: CompetitorOverview[], positions: CompetitivePosition[] } {
-  const hash = getHash(domain);
+function generateCompetitors(domain: string, seedVal: string = ''): { competitors: CompetitorOverview[], positions: CompetitivePosition[] } {
+  const hash = getHash(domain, seedVal);
   const seed = (val: number) => ((hash * val) % 1000) / 1000;
   const competitorNames = ['Competitor Alpha', 'MarketLeader.com', 'GlobalTech', 'InnovateSoft', 'PrimeSEO', 'SearchMaster'];
   const competitors: CompetitorOverview[] = competitorNames.map((name, i) => {
@@ -73,8 +73,9 @@ function generateCompetitors(domain: string): { competitors: CompetitorOverview[
 export function userRoutes(app: Hono<{ Bindings: Env }>) {
   app.get('/api/analyze/domain', async (c) => {
     const domain = c.req.query('url');
+    const seedParam = c.req.query('seed') || '';
     if (!domain) return bad(c, 'Domain URL is required');
-    const hash = getHash(domain);
+    const hash = getHash(domain, seedParam);
     const seed = (val: number) => ((hash * val) % 1000) / 1000;
     const trafficTrend: TrafficDataPoint[] = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m, i) => ({
       date: m,
@@ -89,18 +90,20 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
       backlinks: 850000,
       paidTraffic: 40000,
       trafficTrend,
-      topKeywords: generateKeywordsMagic(domain).slice(0, 10)
+      topKeywords: generateKeywordsMagic(domain, seedParam).slice(0, 10)
     });
   });
   app.get('/api/analyze/keywords/magic', async (c) => {
     const query = c.req.query('query');
+    const seedParam = c.req.query('seed') || '';
     if (!query) return bad(c, 'Query is required');
-    return ok(c, generateKeywordsMagic(query.toLowerCase()));
+    return ok(c, generateKeywordsMagic(query.toLowerCase(), seedParam));
   });
   app.get('/api/analyze/competitors', async (c) => {
     const url = c.req.query('url');
+    const seedParam = c.req.query('seed') || '';
     if (!url) return bad(c, 'URL is required');
-    return ok(c, generateCompetitors(url.toLowerCase()));
+    return ok(c, generateCompetitors(url.toLowerCase(), seedParam));
   });
   app.get('/api/analyze/traffic', async (c) => {
     const domain = c.req.query('url');
@@ -129,8 +132,9 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
   });
   app.get('/api/analyze/site-audit', async (c) => {
     const domain = c.req.query('url');
+    const seedParam = c.req.query('seed') || '';
     if (!domain) return bad(c, 'Domain URL is required');
-    const hash = getHash(domain);
+    const hash = getHash(domain, seedParam);
     const seed = (val: number) => ((hash * val) % 1000) / 1000;
     const issues: SiteAuditIssue[] = [
       { id: '1', title: 'Broken Internal Links', severity: 'Error', count: Math.floor(seed(1) * 20), impact: 'High', howToFix: 'Identify the 404 links and update them to valid internal destinations.' },
@@ -152,8 +156,9 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
   });
   app.get('/api/analyze/backlinks', async (c) => {
     const domain = c.req.query('url');
+    const seedParam = c.req.query('seed') || '';
     if (!domain) return bad(c, 'Domain URL is required');
-    const hash = getHash(domain);
+    const hash = getHash(domain, seedParam);
     const seed = (val: number) => ((hash * val) % 1000) / 1000;
     const referring: ReferringDomain[] = ['Forbes.com', 'TechCrunch', 'TheVerge', 'BusinessInsider', 'GitHub', 'Medium'].map((d, i) => {
       const s = seed(i + 20);

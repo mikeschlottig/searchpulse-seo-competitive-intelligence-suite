@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Link2, Globe, ShieldAlert, Info } from "lucide-react";
+import { Link2, Globe, ShieldAlert, Info, FileDown, FileText } from "lucide-react";
+import { ColumnDef } from "@tanstack/react-table";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
 import { AIInsights } from "@/components/seo/AIInsights";
+import { DataTable } from "@/components/seo/DataTable";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { api } from "@/lib/api-client";
 import { useSearchStore } from "@/hooks/use-search-store";
-import type { BacklinkProfile } from "@shared/types";
+import { exportToCSV, exportToPDF } from "@/lib/export-utils";
+import type { BacklinkProfile, ReferringDomain } from "@shared/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 export function BacklinkAuditPage() {
@@ -35,9 +38,61 @@ export function BacklinkAuditPage() {
   useEffect(() => {
     fetchBacklinks(currentDomain);
   }, [currentDomain, fetchBacklinks]);
+  const columns: ColumnDef<ReferringDomain>[] = [
+    {
+      accessorKey: "domain",
+      header: "Domain",
+      cell: ({ row }) => <span className="font-bold text-primary">{row.original.domain}</span>,
+    },
+    {
+      accessorKey: "authority",
+      header: "Authority Score",
+      cell: ({ row }) => (
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs font-bold">{row.original.authority}</span>
+          <div className="h-1.5 w-16 rounded-full bg-accent">
+            <div className="h-full rounded-full bg-[#FF642D]" style={{ width: `${row.original.authority}%` }} />
+          </div>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "category",
+      header: "Category",
+      cell: ({ row }) => <span className="text-xs px-2 py-0.5 rounded-full bg-muted font-medium text-muted-foreground">{row.original.category}</span>,
+    },
+    {
+      accessorKey: "backlinksCount",
+      header: ({ column }) => <div className="text-right">Total Backlinks</div>,
+      cell: ({ row }) => <div className="text-right font-mono text-sm">{row.original.backlinksCount.toLocaleString()}</div>,
+    },
+    {
+      accessorKey: "firstSeen",
+      header: ({ column }) => <div className="text-right">First Seen</div>,
+      cell: ({ row }) => <div className="text-right text-xs text-muted-foreground">{row.original.firstSeen}</div>,
+    }
+  ];
+  const handleExportCSV = () => {
+    if (data) exportToCSV(data.topReferringDomains, `SearchPulse-Backlinks-${currentDomain}`);
+    toast.success("CSV export started");
+  };
+  const handleExportPDF = async () => {
+    await exportToPDF('backlink-report-area', `SearchPulse-Backlinks-${currentDomain}`, `Backlink Audit: ${currentDomain}`);
+    toast.success("PDF export started");
+  };
+  const actions = (
+    <div className="flex items-center gap-2">
+      <Button variant="outline" size="sm" className="gap-2" onClick={handleExportCSV}>
+        <FileText className="h-4 w-4" /> CSV
+      </Button>
+      <Button variant="outline" size="sm" className="gap-2" onClick={handleExportPDF}>
+        <FileDown className="h-4 w-4" /> PDF
+      </Button>
+    </div>
+  );
   return (
     <DashboardLayout>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12" id="backlink-report-area">
         <div className="space-y-10">
           <DashboardHeader
             title="Backlink Audit"
@@ -45,6 +100,7 @@ export function BacklinkAuditPage() {
             onSearch={fetchBacklinks}
             loading={loading}
             initialQuery={currentDomain}
+            actions={actions}
           />
           <AIInsights domain={currentDomain} type="backlinks" />
           {loading && !data ? (
@@ -87,39 +143,7 @@ export function BacklinkAuditPage() {
               </Card>
               <div className="space-y-4">
                 <h3 className="text-2xl font-bold tracking-tight">Top Referring Domains</h3>
-                <div className="rounded-2xl border border-border/50 bg-card overflow-hidden shadow-soft">
-                  <Table>
-                    <TableHeader className="bg-muted/30">
-                      <TableRow>
-                        <TableHead>Domain</TableHead>
-                        <TableHead>Authority Score</TableHead>
-                        <TableHead>Category</TableHead>
-                        <TableHead className="text-right">Total Backlinks</TableHead>
-                        <TableHead className="text-right">First Seen</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {data.topReferringDomains.map((ref, idx) => (
-                        <TableRow key={idx} className="hover:bg-accent/30 transition-colors">
-                          <TableCell className="font-bold text-primary">{ref.domain}</TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono text-xs font-bold">{ref.authority}</span>
-                              <div className="h-1.5 w-16 rounded-full bg-accent">
-                                <div className="h-full rounded-full bg-[#FF642D]" style={{ width: `${ref.authority}%` }} />
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-muted font-medium text-muted-foreground">{ref.category}</span>
-                          </TableCell>
-                          <TableCell className="text-right font-mono text-sm">{ref.backlinksCount.toLocaleString()}</TableCell>
-                          <TableCell className="text-right text-xs text-muted-foreground">{ref.firstSeen}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
+                <DataTable columns={columns} data={data.topReferringDomains} />
               </div>
             </div>
           ) : null}

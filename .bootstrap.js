@@ -78,7 +78,8 @@ function updateWranglerJsonc() {
 
 function runSetupCommands() {
     const commands = [
-    "bun add zustand"
+    "bun add zustand",
+    "bun add @monaco-editor/react"
 ];
     
     if (commands.length === 0) {

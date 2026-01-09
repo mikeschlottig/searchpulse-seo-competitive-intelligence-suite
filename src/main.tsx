@@ -21,6 +21,8 @@ import { BacklinkAuditPage } from '@/pages/BacklinkAuditPage'
 import { ReportsHistoryPage } from '@/pages/ReportsHistoryPage'
 import { WebCrawlerPage } from '@/pages/WebCrawlerPage'
 import { ConfigurationPage } from '@/pages/ConfigurationPage'
+import { ContentGapPage } from '@/pages/ContentGapPage'
+import { PPCIntelligencePage } from '@/pages/PPCIntelligencePage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -41,6 +43,16 @@ const router = createBrowserRouter([
   {
     path: "/competitive-map",
     element: <CompetitiveMapPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/content-gap",
+    element: <ContentGapPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/ppc-ads",
+    element: <PPCIntelligencePage />,
     errorElement: <RouteErrorBoundary />,
   },
   {

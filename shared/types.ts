@@ -64,6 +64,30 @@ export interface CompetitivePosition {
   authority: number;
   isMain?: boolean;
 }
+// Content Gap Analysis
+export interface ContentGapKeyword extends KeywordDetail {
+  ranksInDomainA: boolean;
+  ranksInDomainB: boolean;
+  gapType: 'Missing' | 'Overlapping' | 'Unique';
+}
+// PPC Intelligence
+export interface PPCAdCopy {
+  id: string;
+  title: string;
+  description: string;
+  displayUrl: string;
+  targetUrl: string;
+}
+export interface PPCAnalyticsData {
+  domain: string;
+  totalPaidKeywords: number;
+  estMonthlySpend: number;
+  avgCpc: number;
+  competitiveDensity: number;
+  cpcTrend: { date: string; value: number }[];
+  topPaidKeywords: KeywordDetail[];
+  adCopies: PPCAdCopy[];
+}
 // Traffic Analytics Specifics
 export interface TrafficSource {
   name: string;
@@ -126,7 +150,7 @@ export interface BacklinkProfile {
   backlinksTrend: { date: string; count: number }[];
   topReferringDomains: ReferringDomain[];
 }
-export type ReportType = 'Domain Overview' | 'Keyword Magic' | 'Site Audit' | 'Backlink Audit' | 'Traffic Analytics';
+export type ReportType = 'Domain Overview' | 'Keyword Magic' | 'Site Audit' | 'Backlink Audit' | 'Traffic Analytics' | 'Content Gap' | 'PPC Intelligence';
 export interface ReportHistoryItem {
   id: string;
   domain: string;
@@ -135,7 +159,7 @@ export interface ReportHistoryItem {
   status: 'Completed' | 'Processing' | 'Failed';
 }
 // Phase 6 & 7: AI & Crawler Foundation
-export type AIInsightType = 'summary' | 'recommendations' | 'keywords' | 'backlinks' | 'technical';
+export type AIInsightType = 'summary' | 'recommendations' | 'keywords' | 'backlinks' | 'technical' | 'content-gap' | 'ppc';
 export interface AIInsight {
   type: AIInsightType;
   title: string;
@@ -155,4 +179,11 @@ export interface CrawlResult {
   h1: string;
   status: number;
   timestamp: number;
+}
+// Integration Types
+export interface IntegrationStatus {
+  service: 'SerpAPI' | 'Google Analytics' | 'Search Console';
+  connected: boolean;
+  apiKey?: string;
+  lastSynced?: string;
 }

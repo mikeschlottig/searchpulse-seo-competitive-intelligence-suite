@@ -1,5 +1,5 @@
 import React from "react";
-import { User, Shield, Bell, Palette, Globe, Save } from "lucide-react";
+import { User, Shield, Bell, Palette, Globe, Save, Network, Database } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { toast } from "sonner";
 export function ConfigurationPage() {
@@ -40,6 +41,46 @@ export function ConfigurationPage() {
                     <Label htmlFor="email">Email Address</Label>
                     <Input id="email" defaultValue="user@example.com" disabled />
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-border/50 shadow-soft">
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Network className="h-5 w-5 text-primary" />
+                  <CardTitle>Integrations & External Data</CardTitle>
+                </div>
+                <CardDescription>Connect third-party services for live SERP and analytics data</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <Label>SerpAPI Integration</Label>
+                      <Badge variant="outline" className="text-[10px]">Premium</Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">Fetch real-time Google Search results</p>
+                  </div>
+                  <Switch defaultChecked />
+                </div>
+                <div className="space-y-2 pl-4 border-l-2 border-primary/20">
+                  <Label htmlFor="serpKey" className="text-xs">SerpAPI Key</Label>
+                  <Input id="serpKey" value="sa_live_xxxxxxxxxx" type="password" />
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Google Search Console</Label>
+                    <p className="text-sm text-muted-foreground">Sync your site's actual organic performance</p>
+                  </div>
+                  <Switch />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div className="space-y-0.5">
+                    <Label>Google Analytics (GA4)</Label>
+                    <p className="text-sm text-muted-foreground">Import user behavior and conversion metrics</p>
+                  </div>
+                  <Switch />
                 </div>
               </CardContent>
             </Card>

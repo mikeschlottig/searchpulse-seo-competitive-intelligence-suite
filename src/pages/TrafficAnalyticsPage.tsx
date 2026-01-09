@@ -31,7 +31,7 @@ export function TrafficAnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  }, [setDomain]);
+  }, [currentDomain, setDomain]);
   useEffect(() => {
     fetchTrafficData(currentDomain);
   }, [currentDomain, fetchTrafficData]);

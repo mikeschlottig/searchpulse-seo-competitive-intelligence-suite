@@ -16,8 +16,9 @@ import type {
   ReportHistoryItem,
   AIInsight,
   AIInsightType,
-  CrawlerConfig,
-  CrawlResult
+  ContentGapKeyword,
+  PPCAnalyticsData,
+  PPCAdCopy
 } from "@shared/types";
 import { CrawlerConfigEntity } from './entities';
 function getHash(str: string, seed: string = ''): number {
@@ -98,6 +99,57 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
     const seedParam = c.req.query('seed') || '';
     if (!query) return bad(c, 'Query is required');
     return ok(c, generateKeywordsMagic(query.toLowerCase(), seedParam));
+  });
+  app.get('/api/analyze/gaps', async (c) => {
+    const domain = c.req.query('domain');
+    const competitor = c.req.query('competitor');
+    if (!domain || !competitor) return bad(c, 'Both domain and competitor are required');
+    const hash = getHash(domain, competitor);
+    const seed = (val: number) => ((hash * val) % 1000) / 1000;
+    const keywords: ContentGapKeyword[] = Array.from({ length: 40 }).map((_, i) => {
+      const s = seed(i);
+      const ranksInA = s > 0.4;
+      const ranksInB = s < 0.8;
+      let gapType: 'Missing' | 'Overlapping' | 'Unique' = 'Overlapping';
+      if (!ranksInA && ranksInB) gapType = 'Missing';
+      if (ranksInA && !ranksInB) gapType = 'Unique';
+      return {
+        term: `keyword ${i + 1} for ${domain}`,
+        position: Math.floor(s * 50) + 1,
+        volume: Math.floor(s * 10000) + 500,
+        kd: Math.floor(s * 80) + 10,
+        intent: 'Commercial',
+        cpc: Number((s * 5).toFixed(2)),
+        trend: [200, 300, 400],
+        searchVolumeGrowth: 5,
+        clickPotential: 70,
+        ranksInDomainA: ranksInA,
+        ranksInDomainB: ranksInB,
+        gapType
+      };
+    });
+    return ok(c, keywords);
+  });
+  app.get('/api/analyze/ppc', async (c) => {
+    const domain = c.req.query('url');
+    if (!domain) return bad(c, 'Domain is required');
+    const hash = getHash(domain);
+    const seed = (val: number) => ((hash * val) % 1000) / 1000;
+    const adCopies: PPCAdCopy[] = [
+      { id: '1', title: `Official ${domain} - Save Up to 50%`, description: `Experience the future with ${domain}. Best in class features and unparalleled performance for your enterprise needs.`, displayUrl: `www.${domain}/offers`, targetUrl: `https://${domain}` },
+      { id: '2', title: `Why Choose ${domain}? | Trusted by Millions`, description: `Read reviews and see why we are the #1 choice in the market. 24/7 support and global availability.`, displayUrl: `www.${domain}/reviews`, targetUrl: `https://${domain}` }
+    ];
+    const data: PPCAnalyticsData = {
+      domain,
+      totalPaidKeywords: Math.floor(seed(1) * 500) + 50,
+      estMonthlySpend: Math.floor(seed(2) * 50000) + 5000,
+      avgCpc: Number((seed(3) * 5 + 0.5).toFixed(2)),
+      competitiveDensity: Number((seed(4) * 0.9).toFixed(2)),
+      cpcTrend: Array.from({ length: 12 }).map((_, i) => ({ date: `Month ${i+1}`, value: seed(i+5) * 5 })),
+      topPaidKeywords: generateKeywordsMagic(domain).slice(0, 15),
+      adCopies
+    };
+    return ok(c, data);
   });
   app.get('/api/analyze/competitors', async (c) => {
     const url = c.req.query('url');
@@ -241,6 +293,24 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
           `Fixing ${5 + (hash % 10)} critical crawler errors will improve indexation speed by ${20 + (hash % 10)}%.`,
           `Implementing structured data (Schema.org) will enhance SERP visibility with rich snippets.`,
           `Reducing server response time to under 200ms is critical for retaining ${hash % 15 + 10}% of mobile visitors.`
+        ]
+      },
+      'content-gap': {
+        type: 'content-gap',
+        title: 'Content Opportunity Strategy',
+        points: [
+          `Identified ${10 + (hash % 5)} high-volume keywords where you are currently invisible but competitors thrive.`,
+          `Your competitor dominates the "how-to" space; focus on guide-style content to bridge this gap.`,
+          `Targeting keywords with KD < 40 will yield the fastest results for bridging the domain authority gap.`
+        ]
+      },
+      ppc: {
+        type: 'ppc',
+        title: 'Paid Search Intelligence',
+        points: [
+          `Competitors are aggressively bidding on your branded terms; consider defensive bidding.`,
+          `Your average CPC is ${20 + (hash % 10)}% lower than the industry benchmark for commercial intent terms.`,
+          `Focusing on high click-potential ad copy for transactional keywords could double your ROI.`
         ]
       }
     };

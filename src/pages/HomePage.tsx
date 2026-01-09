@@ -1,138 +1,194 @@
-// Home page of the app.
-// Currently a demo placeholder "please wait" screen.
-// Replace this file with your actual app UI. Do not delete it to use some other file as homepage. Simply replace the entire contents of this file.
-
-import { useEffect, useMemo, useState } from 'react'
-import { Sparkles } from 'lucide-react'
-
-import { ThemeToggle } from '@/components/ThemeToggle'
-import { HAS_TEMPLATE_DEMO, TemplateDemo } from '@/components/TemplateDemo'
-import { Button } from '@/components/ui/button'
-import { Toaster, toast } from '@/components/ui/sonner'
-
-function formatDuration(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000))
-  const m = Math.floor(total / 60)
-  const s = total % 60
-  return `${m}:${s.toString().padStart(2, '0')}`
-}
-
+import React, { useState, useEffect } from "react";
+import { Search, Info, ExternalLink, ShieldAlert, BarChart, MousePointer2, UserPlus } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { StatCard } from "@/components/seo/StatCard";
+import { TrafficChart } from "@/components/seo/TrafficChart";
+import { KeywordTable } from "@/components/seo/KeywordTable";
+import { api } from "@/lib/api-client";
+import type { DomainStats } from "@shared/types";
+import { toast, Toaster } from "sonner";
 export function HomePage() {
-  const [coins, setCoins] = useState(0)
-  const [isRunning, setIsRunning] = useState(false)
-  const [startedAt, setStartedAt] = useState<number | null>(null)
-  const [elapsedMs, setElapsedMs] = useState(0)
-
-  useEffect(() => {
-    if (!isRunning || startedAt === null) return
-
-    const t = setInterval(() => {
-      setElapsedMs(Date.now() - startedAt)
-    }, 250)
-
-    return () => clearInterval(t)
-  }, [isRunning, startedAt])
-
-  const formatted = useMemo(() => formatDuration(elapsedMs), [elapsedMs])
-
-  const onPleaseWait = () => {
-    setCoins((c) => c + 1)
-
-    if (!isRunning) {
-      // Resume from the current elapsed time
-      setStartedAt(Date.now() - elapsedMs)
-      setIsRunning(true)
-      toast.success('Building your app…', {
-        description: "Hang tight — we're setting everything up.",
-      })
-      return
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<DomainStats | null>(null);
+  const fetchAnalysis = async (domain: string) => {
+    if (!domain) return;
+    setLoading(true);
+    try {
+      const result = await api<DomainStats>(`/api/analyze/domain?url=${encodeURIComponent(domain)}`);
+      setData(result);
+    } catch (err) {
+      toast.error("Failed to fetch domain data. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setIsRunning(false)
-    toast.info('Still working…', {
-      description: 'You can come back in a moment.',
-    })
-  }
-
-  const onReset = () => {
-    setCoins(0)
-    setIsRunning(false)
-    setStartedAt(null)
-    setElapsedMs(0)
-    toast('Reset complete')
-  }
-
-  const onAddCoin = () => {
-    setCoins((c) => c + 1)
-    toast('Coin added')
-  }
-
+  };
+  useEffect(() => {
+    // Initial demo load
+    fetchAnalysis("google.com");
+  }, []);
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (query.trim()) {
+      fetchAnalysis(query.trim());
+    }
+  };
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-background text-foreground p-4 overflow-hidden relative">
-      <ThemeToggle />
-      <div className="absolute inset-0 bg-gradient-rainbow opacity-10 dark:opacity-20 pointer-events-none" />
-
-      <div className="text-center space-y-8 relative z-10 animate-fade-in w-full">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-primary floating">
-            <Sparkles className="w-8 h-8 text-white rotating" />
-          </div>
-        </div>
-
-        <div className="space-y-3">
-          <h1 className="text-5xl md:text-7xl font-display font-bold text-balance leading-tight">
-            Creating your <span className="text-gradient">app</span>
-          </h1>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto text-pretty">
-            Your application would be ready soon.
-          </p>
-        </div>
-
-        {HAS_TEMPLATE_DEMO ? (
-          <div className="max-w-5xl mx-auto text-left">
-            <TemplateDemo />
-          </div>
-        ) : (
-          <>
-            <div className="flex justify-center gap-4">
-              <Button
-                size="lg"
-                onClick={onPleaseWait}
-                className="btn-gradient px-8 py-4 text-lg font-semibold hover:-translate-y-0.5 transition-all duration-200"
-                aria-live="polite"
-              >
-                Please Wait
-              </Button>
+    <DashboardLayout>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+        <div className="space-y-8">
+          {/* Header & Global Search */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-card p-6 rounded-2xl border border-border/50 shadow-sm">
+            <div className="space-y-1">
+              <h1 className="text-3xl font-bold tracking-tight">Domain Overview</h1>
+              <p className="text-muted-foreground flex items-center gap-2">
+                Analyze domain authority, traffic, and search performance
+              </p>
             </div>
-
-            <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
-              <div>
-                Time elapsed:{' '}
-                <span className="font-medium tabular-nums text-foreground">{formatted}</span>
+            <form onSubmit={handleSearch} className="flex w-full md:w-auto items-center gap-2">
+              <div className="relative w-full md:w-80">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input 
+                  placeholder="Enter domain (e.g. apple.com)" 
+                  className="pl-10"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
               </div>
-              <div>
-                Coins:{' '}
-                <span className="font-medium tabular-nums text-foreground">{coins}</span>
+              <Button type="submit" disabled={loading} className="btn-gradient">
+                {loading ? "Analyzing..." : "Analyze"}
+              </Button>
+            </form>
+          </div>
+          {!data && loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
+            </div>
+          ) : data ? (
+            <div className="animate-fade-in space-y-8">
+              {/* Domain Metadata Header */}
+              <div className="flex items-center gap-4">
+                <div className="h-12 w-12 rounded-xl bg-accent flex items-center justify-center font-bold text-lg">
+                  {data.domain[0].toUpperCase()}
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold flex items-center gap-2">
+                    {data.domain}
+                    <ExternalLink className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                  </h2>
+                  <p className="text-sm text-muted-foreground">Global rank: #{Math.floor(data.organicTraffic / 100)}</p>
+                </div>
+              </div>
+              {/* Scorecards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <StatCard 
+                  title="Authority Score" 
+                  value={data.authorityScore} 
+                  subtext="Very High" 
+                  trend={12} 
+                  icon={<ShieldAlert className="h-4 w-4" />}
+                />
+                <StatCard 
+                  title="Organic Traffic" 
+                  value={data.organicTraffic.toLocaleString()} 
+                  subtext="visits / mo" 
+                  trend={8.2} 
+                  icon={<BarChart className="h-4 w-4" />}
+                />
+                <StatCard 
+                  title="Organic Keywords" 
+                  value={data.organicKeywords.toLocaleString()} 
+                  subtext="top search results" 
+                  trend={-2.4} 
+                  icon={<MousePointer2 className="h-4 w-4" />}
+                />
+                <StatCard 
+                  title="Backlinks" 
+                  value={(data.backlinks / 1000000).toFixed(1) + "M"} 
+                  subtext="referring domains" 
+                  trend={15.1} 
+                  icon={<UserPlus className="h-4 w-4" />}
+                />
+              </div>
+              {/* Main Content Grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                {/* Traffic Distribution Chart */}
+                <Card className="lg:col-span-2 border-border/50">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <CardTitle>Traffic Trends</CardTitle>
+                        <CardDescription>Estimated organic and paid traffic over the last year</CardDescription>
+                      </div>
+                      <div className="flex gap-4">
+                        <div className="flex items-center gap-2">
+                          <div className="h-3 w-3 rounded-full bg-[#FF642D]" />
+                          <span className="text-xs font-medium">Organic</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-3 w-3 rounded-full bg-[#2C3E50]" />
+                          <span className="text-xs font-medium">Paid</span>
+                        </div>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <TrafficChart data={data.trafficTrend} />
+                  </CardContent>
+                </Card>
+                {/* Side Insights */}
+                <div className="space-y-8">
+                  <Card className="border-border/50">
+                    <CardHeader>
+                      <CardTitle className="text-lg">Key Insights</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      {[
+                        { label: "High Authority", desc: "Domain ranks in the top 0.1% globally.", color: "text-blue-500" },
+                        { label: "Growth Potential", desc: "Organic search share increased by 14% this month.", color: "text-emerald-500" },
+                        { label: "Backlink Health", desc: "98% of backlinks are from reputable sources.", color: "text-purple-500" }
+                      ].map((insight, idx) => (
+                        <div key={idx} className="flex gap-4 p-3 rounded-lg bg-accent/30">
+                          <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${insight.color.replace('text', 'bg')}`} />
+                          <div className="space-y-1">
+                            <p className={`text-sm font-bold ${insight.color}`}>{insight.label}</p>
+                            <p className="text-xs text-muted-foreground">{insight.desc}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+              {/* Keyword Analytics */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xl font-bold">Top Organic Keywords</h3>
+                  <Button variant="outline" size="sm" className="gap-2">
+                    View Full Report <ExternalLink className="h-3 w-3" />
+                  </Button>
+                </div>
+                <KeywordTable keywords={data.topKeywords} />
               </div>
             </div>
-
-            <div className="flex justify-center gap-2">
-              <Button variant="outline" size="sm" onClick={onReset}>
-                Reset
-              </Button>
-              <Button variant="outline" size="sm" onClick={onAddCoin}>
-                Add Coin
-              </Button>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
+              <div className="h-20 w-20 rounded-full bg-accent flex items-center justify-center">
+                <Info className="h-10 w-10 text-muted-foreground" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xl font-bold">No data found</h3>
+                <p className="text-muted-foreground">Enter a domain above to begin your competitive analysis.</p>
+              </div>
             </div>
-          </>
-        )}
+          )}
+        </div>
       </div>
-
-      <footer className="absolute bottom-8 text-center text-muted-foreground/80">
-        <p>Powered by Cloudflare</p>
-      </footer>
-
-      <Toaster richColors closeButton />
-    </div>
-  )
+      <Toaster richColors position="top-center" />
+    </DashboardLayout>
+  );
 }

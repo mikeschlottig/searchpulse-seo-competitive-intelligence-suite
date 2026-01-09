@@ -1,6 +1,5 @@
-/* This is a demo sidebar. **COMPULSORY** Edit this file to customize the sidebar OR remove it from appLayout OR don't use appLayout at all */
 import React from "react";
-import { Home, Layers, Compass, Star, Settings, LifeBuoy } from "lucide-react";
+import { BarChart3, Search, Globe, Link2, Settings, ShieldCheck, Zap, Database } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -8,65 +7,79 @@ import {
   SidebarGroup,
   SidebarHeader,
   SidebarSeparator,
-  SidebarInput,
   SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuAction,
-  SidebarMenuBadge,
 } from "@/components/ui/sidebar";
-
 export function AppSidebar(): JSX.Element {
   return (
-    <Sidebar>
+    <Sidebar className="border-r border-border/50">
       <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-1">
-          <div className="h-6 w-6 rounded-md bg-gradient-to-br from-indigo-500 to-purple-500" />
-          <span className="text-sm font-medium">Demo Sidebar</span>
+        <div className="flex items-center gap-3 px-3 py-4">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary">
+            <Zap className="h-5 w-5 text-white" />
+          </div>
+          <span className="text-xl font-bold tracking-tight text-foreground">
+            Search<span className="text-gradient">Pulse</span>
+          </span>
         </div>
-        <SidebarInput placeholder="Search" />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
+          <SidebarGroupLabel>Core Tools</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive>
-                <a href="#"><Home /> <span>Home</span></a>
+              <SidebarMenuButton asChild isActive tooltip="Domain Overview">
+                <a href="#"><BarChart3 /> <span>Domain Overview</span></a>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a href="#"><Layers /> <span>Projects</span></a>
+              <SidebarMenuButton asChild tooltip="Traffic Analytics">
+                <a href="#"><Globe /> <span>Traffic Analytics</span></a>
               </SidebarMenuButton>
-              <SidebarMenuAction>
-                <Star className="size-4" />
-              </SidebarMenuAction>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a href="#"><Compass /> <span>Explore</span></a>
+              <SidebarMenuButton asChild tooltip="Keyword Research">
+                <a href="#"><Search /> <span>Keyword Research</span></a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Backlink Audit">
+                <a href="#"><Link2 /> <span>Backlink Audit</span></a>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Site Audit">
+                <a href="#"><ShieldCheck /> <span>Site Audit</span></a>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
-
         <SidebarSeparator />
-
         <SidebarGroup>
-          <SidebarGroupLabel>Quick Links</SidebarGroupLabel>
+          <SidebarGroupLabel>Data Management</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <a href="#"><Star /> <span>Starred</span></a>
+              <SidebarMenuButton asChild tooltip="Saved Reports">
+                <a href="#"><Database /> <span>Reports History</span></a>
               </SidebarMenuButton>
-              <SidebarMenuBadge>5</SidebarMenuBadge>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Settings">
+                <a href="#"><Settings /> <span>Configuration</span></a>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <div className="px-2 text-xs text-muted-foreground">A simple shadcn sidebar</div>
+        <div className="p-4">
+          <div className="rounded-lg bg-accent/50 p-3">
+            <p className="text-2xs font-bold uppercase tracking-wider text-muted-foreground">Plan</p>
+            <p className="text-sm font-semibold text-foreground">Pro Enterprise</p>
+          </div>
+        </div>
       </SidebarFooter>
     </Sidebar>
   );

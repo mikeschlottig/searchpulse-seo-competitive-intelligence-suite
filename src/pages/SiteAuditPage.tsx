@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AIInsights } from "@/components/seo/AIInsights";
 import { api } from "@/lib/api-client";
@@ -151,7 +152,7 @@ export function SiteAuditPage() {
                               </span>
                             </TableCell>
                             <TableCell className="text-right">
-                              <button 
+                              <button
                                 onClick={() => setSelectedIssue(issue)}
                                 className="text-xs font-bold text-primary hover:underline flex items-center gap-1 ml-auto"
                               >
@@ -191,8 +192,8 @@ export function SiteAuditPage() {
                   SEO Impact
                 </h4>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {selectedIssue.impact === 'High' 
-                    ? "Critical technical issues prevent search engines from correctly indexing your content, leading to significant visibility drops." 
+                  {selectedIssue.impact === 'High'
+                    ? "Critical technical issues prevent search engines from correctly indexing your content, leading to significant visibility drops."
                     : "While not critical, resolving this issue will improve site consistency and search engine crawl efficiency."}
                 </p>
               </div>

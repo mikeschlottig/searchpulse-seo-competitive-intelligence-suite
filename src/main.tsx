@@ -23,6 +23,7 @@ import { WebCrawlerPage } from '@/pages/WebCrawlerPage'
 import { ConfigurationPage } from '@/pages/ConfigurationPage'
 import { ContentGapPage } from '@/pages/ContentGapPage'
 import { PPCIntelligencePage } from '@/pages/PPCIntelligencePage'
+import { LocalSEOPage } from '@/pages/LocalSEOPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -53,6 +54,11 @@ const router = createBrowserRouter([
   {
     path: "/ppc-ads",
     element: <PPCIntelligencePage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/local-seo",
+    element: <LocalSEOPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {

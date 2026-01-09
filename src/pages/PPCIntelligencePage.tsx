@@ -5,6 +5,7 @@ import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { StatCard } from "@/components/seo/StatCard";
 import { AIInsights } from "@/components/seo/AIInsights";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { api } from "@/lib/api-client";
 import { useSearchStore } from "@/hooks/use-search-store";
@@ -48,8 +49,8 @@ export function PPCIntelligencePage() {
           ) : data ? (
             <div className="animate-fade-in space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <StatCard title="Est. Monthly Spend" value={`$${data.estMonthlySpend.toLocaleString()}`} subtext="Paid traffic cost" trend={14.2} icon={<DollarSign className="h-4 w-4" />} />
-                <StatCard title="Avg. CPC" value={`$${data.avgCpc}`} subtext="Cost per click" trend={-2.1} icon={<MousePointerClick className="h-4 w-4" />} />
+                <StatCard title="Est. Monthly Spend" value={`${data.estMonthlySpend.toLocaleString()}`} subtext="Paid traffic cost" trend={14.2} icon={<DollarSign className="h-4 w-4" />} />
+                <StatCard title="Avg. CPC" value={`${data.avgCpc}`} subtext="Cost per click" trend={-2.1} icon={<MousePointerClick className="h-4 w-4" />} />
                 <StatCard title="Paid Keywords" value={data.totalPaidKeywords} subtext="Targeted terms" trend={5.8} icon={<Search className="h-4 w-4" />} />
                 <StatCard title="Market Density" value={data.competitiveDensity} subtext="Competition index" icon={<Landmark className="h-4 w-4" />} />
               </div>
@@ -71,7 +72,7 @@ export function PPCIntelligencePage() {
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                         <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fontSize: 10}} />
-                        <YAxis axisLine={false} tickLine={false} tick={{fontSize: 10}} tickFormatter={(v) => `$${v}`} />
+                        <YAxis axisLine={false} tickLine={false} tick={{fontSize: 10}} tickFormatter={(v) => `${v}`} />
                         <Tooltip />
                         <Area type="monotone" dataKey="value" stroke="#2C3E50" strokeWidth={2} fillOpacity={1} fill="url(#colorCpc)" />
                       </AreaChart>

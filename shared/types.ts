@@ -88,6 +88,22 @@ export interface PPCAnalyticsData {
   topPaidKeywords: KeywordDetail[];
   adCopies: PPCAdCopy[];
 }
+// Local SEO Intelligence
+export interface LocalKeyword extends Keyword {
+  proximityVolume: number;
+  localPackRank: number;
+}
+export interface LocalSEOData {
+  domain: string;
+  businessName: string;
+  localPackRank: number;
+  reviewCount: number;
+  averageRating: number;
+  profileCompleteness: number;
+  sentimentScore: number;
+  localKeywords: LocalKeyword[];
+  visibilityTrend: { date: string; score: number }[];
+}
 // Traffic Analytics Specifics
 export interface TrafficSource {
   name: string;
@@ -150,7 +166,7 @@ export interface BacklinkProfile {
   backlinksTrend: { date: string; count: number }[];
   topReferringDomains: ReferringDomain[];
 }
-export type ReportType = 'Domain Overview' | 'Keyword Magic' | 'Site Audit' | 'Backlink Audit' | 'Traffic Analytics' | 'Content Gap' | 'PPC Intelligence';
+export type ReportType = 'Domain Overview' | 'Keyword Magic' | 'Site Audit' | 'Backlink Audit' | 'Traffic Analytics' | 'Content Gap' | 'PPC Intelligence' | 'Local SEO';
 export interface ReportHistoryItem {
   id: string;
   domain: string;
@@ -159,7 +175,7 @@ export interface ReportHistoryItem {
   status: 'Completed' | 'Processing' | 'Failed';
 }
 // Phase 6 & 7: AI & Crawler Foundation
-export type AIInsightType = 'summary' | 'recommendations' | 'keywords' | 'backlinks' | 'technical' | 'content-gap' | 'ppc';
+export type AIInsightType = 'summary' | 'recommendations' | 'keywords' | 'backlinks' | 'technical' | 'content-gap' | 'ppc' | 'local';
 export interface AIInsight {
   type: AIInsightType;
   title: string;

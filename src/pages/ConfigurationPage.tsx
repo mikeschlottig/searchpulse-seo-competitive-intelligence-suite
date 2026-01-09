@@ -39,7 +39,7 @@ export function ConfigurationPage() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="email">Email Address</Label>
-                    <Input id="email" defaultValue="user@example.com" disabled />
+                    <Input id="email" value="user@example.com" readOnly disabled />
                   </div>
                 </div>
               </CardContent>
@@ -65,7 +65,7 @@ export function ConfigurationPage() {
                 </div>
                 <div className="space-y-2 pl-4 border-l-2 border-primary/20">
                   <Label htmlFor="serpKey" className="text-xs">SerpAPI Key</Label>
-                  <Input id="serpKey" value="sa_live_xxxxxxxxxx" type="password" />
+                  <Input id="serpKey" value="sa_live_xxxxxxxxxx" readOnly type="password" />
                 </div>
                 <Separator />
                 <div className="flex items-center justify-between">

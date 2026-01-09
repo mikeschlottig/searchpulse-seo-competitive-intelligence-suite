@@ -17,7 +17,6 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 export function LocalSEOPage() {
   const currentDomain = useSearchStore(s => s.currentDomain);
-  const setDomain = useSearchStore(s => s.setDomain);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<LocalSEOData | null>(null);
   const fetchLocalSEO = useCallback(async (domain: string) => {
@@ -42,7 +41,7 @@ export function LocalSEOPage() {
           <DashboardHeader
             title="Local SEO Intelligence"
             description="Monitor Google Business Profile performance and local pack rankings"
-            onSearch={setDomain}
+            onSearch={fetchLocalSEO}
             loading={loading}
             initialQuery={currentDomain}
           />

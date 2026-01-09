@@ -38,6 +38,9 @@ export function ReportsHistoryPage() {
         setKeyword(domain); // Use domain as seed if generic
         navigate('/keyword-research');
         break;
+      case 'Local SEO':
+        navigate('/local-seo');
+        break;
       case 'Site Audit':
         navigate('/site-audit');
         break;
@@ -133,18 +136,18 @@ export function ReportsHistoryPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex justify-end gap-2">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="h-8 w-8 p-0" 
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 w-8 p-0"
                             disabled={report.status !== 'Completed'}
                             onClick={() => handleViewReport(report)}
                           >
                             <ExternalLink className="h-4 w-4" />
                           </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
                             onClick={() => handleDelete(report.id)}
                           >

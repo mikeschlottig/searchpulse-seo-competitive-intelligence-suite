@@ -18,7 +18,10 @@ import type {
   AIInsightType,
   ContentGapKeyword,
   PPCAnalyticsData,
-  PPCAdCopy
+  PPCAdCopy,
+  CrawlResult,
+  LocalSEOData,
+  LocalKeyword
 } from "@shared/types";
 import { CrawlerConfigEntity } from './entities';
 function getHash(str: string, seed: string = ''): number {
@@ -148,6 +151,34 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
       cpcTrend: Array.from({ length: 12 }).map((_, i) => ({ date: `Month ${i+1}`, value: seed(i+5) * 5 })),
       topPaidKeywords: generateKeywordsMagic(domain).slice(0, 15),
       adCopies
+    };
+    return ok(c, data);
+  });
+  app.get('/api/analyze/local', async (c) => {
+    const domain = c.req.query('url');
+    if (!domain) return bad(c, 'Domain is required');
+    const hash = getHash(domain);
+    const seed = (val: number) => ((hash * val) % 1000) / 1000;
+    const localKeywords: LocalKeyword[] = ['near me', 'services in', 'best', 'locations'].map((k, i) => ({
+      term: `${domain.split('.')[0]} ${k}`,
+      position: Math.floor(seed(i) * 3) + 1,
+      volume: Math.floor(seed(i+2) * 2000) + 500,
+      kd: Math.floor(seed(i+3) * 50) + 10,
+      intent: 'Transactional',
+      cpc: Number((seed(i+4) * 8).toFixed(2)),
+      proximityVolume: Math.floor(seed(i+5) * 1000),
+      localPackRank: Math.floor(seed(i+6) * 3) + 1
+    }));
+    const data: LocalSEOData = {
+      domain,
+      businessName: `${domain.split('.')[0].toUpperCase()} Local`,
+      localPackRank: Math.floor(seed(1) * 3) + 1,
+      reviewCount: Math.floor(seed(2) * 450) + 50,
+      averageRating: Number((4 + seed(3)).toFixed(1)),
+      profileCompleteness: Math.floor(seed(4) * 20) + 80,
+      sentimentScore: Math.floor(seed(5) * 30) + 70,
+      localKeywords,
+      visibilityTrend: Array.from({ length: 12 }).map((_, i) => ({ date: `Month ${i+1}`, score: 60 + seed(i) * 30 }))
     };
     return ok(c, data);
   });
@@ -311,6 +342,15 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
           `Competitors are aggressively bidding on your branded terms; consider defensive bidding.`,
           `Your average CPC is ${20 + (hash % 10)}% lower than the industry benchmark for commercial intent terms.`,
           `Focusing on high click-potential ad copy for transactional keywords could double your ROI.`
+        ]
+      },
+      local: {
+        type: 'local',
+        title: 'Local SEO Visibility Insights',
+        points: [
+          `Optimizing Google Business Profile for "${domain.split('.')[0]} near me" could boost local pack visibility.`,
+          `Consistent NAP (Name, Address, Phone) data is critical for ranking in the top 3-pack.`,
+          `Review sentiment analysis shows high satisfaction; leverage this by requesting more verified reviews.`
         ]
       }
     };

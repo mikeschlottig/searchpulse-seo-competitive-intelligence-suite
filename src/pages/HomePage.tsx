@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Search, Info, ExternalLink, ShieldAlert, BarChart, MousePointer2, UserPlus } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { ExternalLink, ShieldAlert, BarChart, MousePointer2, UserPlus, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,11 +7,11 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { StatCard } from "@/components/seo/StatCard";
 import { TrafficChart } from "@/components/seo/TrafficChart";
 import { KeywordTable } from "@/components/seo/KeywordTable";
+import { DashboardHeader } from "@/components/seo/DashboardHeader";
 import { api } from "@/lib/api-client";
 import type { DomainStats } from "@shared/types";
 import { toast, Toaster } from "sonner";
 export function HomePage() {
-  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<DomainStats | null>(null);
   const fetchAnalysis = async (domain: string) => {
@@ -28,49 +27,24 @@ export function HomePage() {
     }
   };
   useEffect(() => {
-    // Initial demo load
     fetchAnalysis("google.com");
   }, []);
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (query.trim()) {
-      fetchAnalysis(query.trim());
-    }
-  };
   return (
     <DashboardLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
         <div className="space-y-8">
-          {/* Header & Global Search */}
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-card p-6 rounded-2xl border border-border/50 shadow-sm">
-            <div className="space-y-1">
-              <h1 className="text-3xl font-bold tracking-tight">Domain Overview</h1>
-              <p className="text-muted-foreground flex items-center gap-2">
-                Analyze domain authority, traffic, and search performance
-              </p>
-            </div>
-            <form onSubmit={handleSearch} className="flex w-full md:w-auto items-center gap-2">
-              <div className="relative w-full md:w-80">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  placeholder="Enter domain (e.g. apple.com)" 
-                  className="pl-10"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
-              <Button type="submit" disabled={loading} className="btn-gradient">
-                {loading ? "Analyzing..." : "Analyze"}
-              </Button>
-            </form>
-          </div>
+          <DashboardHeader 
+            title="Domain Overview" 
+            description="Analyze domain authority, traffic, and search performance"
+            onSearch={fetchAnalysis}
+            loading={loading}
+          />
           {!data && loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-32 rounded-xl" />)}
             </div>
           ) : data ? (
             <div className="animate-fade-in space-y-8">
-              {/* Domain Metadata Header */}
               <div className="flex items-center gap-4">
                 <div className="h-12 w-12 rounded-xl bg-accent flex items-center justify-center font-bold text-lg">
                   {data.domain[0].toUpperCase()}
@@ -83,40 +57,37 @@ export function HomePage() {
                   <p className="text-sm text-muted-foreground">Global rank: #{Math.floor(data.organicTraffic / 100)}</p>
                 </div>
               </div>
-              {/* Scorecards */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <StatCard 
-                  title="Authority Score" 
-                  value={data.authorityScore} 
-                  subtext="Very High" 
-                  trend={12} 
+                <StatCard
+                  title="Authority Score"
+                  value={data.authorityScore}
+                  subtext="Very High"
+                  trend={12}
                   icon={<ShieldAlert className="h-4 w-4" />}
                 />
-                <StatCard 
-                  title="Organic Traffic" 
-                  value={data.organicTraffic.toLocaleString()} 
-                  subtext="visits / mo" 
-                  trend={8.2} 
+                <StatCard
+                  title="Organic Traffic"
+                  value={data.organicTraffic.toLocaleString()}
+                  subtext="visits / mo"
+                  trend={8.2}
                   icon={<BarChart className="h-4 w-4" />}
                 />
-                <StatCard 
-                  title="Organic Keywords" 
-                  value={data.organicKeywords.toLocaleString()} 
-                  subtext="top search results" 
-                  trend={-2.4} 
+                <StatCard
+                  title="Organic Keywords"
+                  value={data.organicKeywords.toLocaleString()}
+                  subtext="top search results"
+                  trend={-2.4}
                   icon={<MousePointer2 className="h-4 w-4" />}
                 />
-                <StatCard 
-                  title="Backlinks" 
-                  value={(data.backlinks / 1000000).toFixed(1) + "M"} 
-                  subtext="referring domains" 
-                  trend={15.1} 
+                <StatCard
+                  title="Backlinks"
+                  value={(data.backlinks / 1000000).toFixed(1) + "M"}
+                  subtext="referring domains"
+                  trend={15.1}
                   icon={<UserPlus className="h-4 w-4" />}
                 />
               </div>
-              {/* Main Content Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Traffic Distribution Chart */}
                 <Card className="lg:col-span-2 border-border/50">
                   <CardHeader>
                     <div className="flex items-center justify-between">
@@ -140,7 +111,6 @@ export function HomePage() {
                     <TrafficChart data={data.trafficTrend} />
                   </CardContent>
                 </Card>
-                {/* Side Insights */}
                 <div className="space-y-8">
                   <Card className="border-border/50">
                     <CardHeader>
@@ -164,7 +134,6 @@ export function HomePage() {
                   </Card>
                 </div>
               </div>
-              {/* Keyword Analytics */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xl font-bold">Top Organic Keywords</h3>

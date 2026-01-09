@@ -43,3 +43,30 @@ export interface DomainStats {
   trafficTrend: TrafficDataPoint[];
   topKeywords: Keyword[];
 }
+// Traffic Analytics Specifics
+export interface TrafficSource {
+  name: string;
+  value: number;
+  color: string;
+}
+export interface DeviceStat {
+  device: string;
+  percentage: number;
+}
+export interface GeoStat {
+  country: string;
+  code: string;
+  percentage: number;
+  sessions: number;
+}
+export interface TrafficAnalyticsData {
+  domain: string;
+  bounceRate: number;
+  avgSessionDuration: string;
+  pagesPerSession: number;
+  totalSessions: number;
+  sources: TrafficSource[];
+  devices: DeviceStat[];
+  geoDistribution: GeoStat[];
+  historicalTraffic: { date: string; sessions: number }[];
+}

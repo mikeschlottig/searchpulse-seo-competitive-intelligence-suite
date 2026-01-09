@@ -1,4 +1,5 @@
 import React from "react";
+import { Link, useLocation } from "react-router-dom";
 import { BarChart3, Search, Globe, Link2, Settings, ShieldCheck, Zap, Database } from "lucide-react";
 import {
   Sidebar,
@@ -13,6 +14,14 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 export function AppSidebar(): JSX.Element {
+  const location = useLocation();
+  const menuItems = [
+    { title: "Domain Overview", icon: BarChart3, path: "/" },
+    { title: "Traffic Analytics", icon: Globe, path: "/traffic-analytics" },
+    { title: "Keyword Research", icon: Search, path: "/keyword-research" },
+    { title: "Backlink Audit", icon: Link2, path: "/backlink-audit" },
+    { title: "Site Audit", icon: ShieldCheck, path: "/site-audit" },
+  ];
   return (
     <Sidebar className="border-r border-border/50">
       <SidebarHeader>
@@ -29,31 +38,16 @@ export function AppSidebar(): JSX.Element {
         <SidebarGroup>
           <SidebarGroupLabel>Core Tools</SidebarGroupLabel>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive tooltip="Domain Overview">
-                <a href="#"><BarChart3 /> <span>Domain Overview</span></a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Traffic Analytics">
-                <a href="#"><Globe /> <span>Traffic Analytics</span></a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Keyword Research">
-                <a href="#"><Search /> <span>Keyword Research</span></a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Backlink Audit">
-                <a href="#"><Link2 /> <span>Backlink Audit</span></a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Site Audit">
-                <a href="#"><ShieldCheck /> <span>Site Audit</span></a>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
+            {menuItems.map((item) => (
+              <SidebarMenuItem key={item.path}>
+                <SidebarMenuButton asChild isActive={location.pathname === item.path} tooltip={item.title}>
+                  <Link to={item.path}>
+                    <item.icon className="h-4 w-4" />
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
           </SidebarMenu>
         </SidebarGroup>
         <SidebarSeparator />
@@ -61,13 +55,13 @@ export function AppSidebar(): JSX.Element {
           <SidebarGroupLabel>Data Management</SidebarGroupLabel>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Saved Reports">
-                <a href="#"><Database /> <span>Reports History</span></a>
+              <SidebarMenuButton asChild tooltip="Reports History" isActive={location.pathname === "/reports-history"}>
+                <Link to="/reports-history"><Database /> <span>Reports History</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Settings">
-                <a href="#"><Settings /> <span>Configuration</span></a>
+              <SidebarMenuButton asChild tooltip="Settings" isActive={location.pathname === "/configuration"}>
+                <Link to="/configuration"><Settings /> <span>Configuration</span></Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

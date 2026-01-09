@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Users, Clock, FileText, Share2, MapPin } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { DashboardHeader } from "@/components/seo/DashboardHeader";
@@ -31,7 +31,7 @@ export function TrafficAnalyticsPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentDomain, setDomain]);
+  }, [setDomain]);
   useEffect(() => {
     fetchTrafficData(currentDomain);
   }, [currentDomain, fetchTrafficData]);

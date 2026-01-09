@@ -16,7 +16,10 @@ import { HomePage } from '@/pages/HomePage'
 import { TrafficAnalyticsPage } from '@/pages/TrafficAnalyticsPage'
 import { KeywordResearchPage } from '@/pages/KeywordResearchPage'
 import { CompetitiveMapPage } from '@/pages/CompetitiveMapPage'
-import { PlaceholderPage } from '@/pages/PlaceholderPage'
+import { SiteAuditPage } from '@/pages/SiteAuditPage'
+import { BacklinkAuditPage } from '@/pages/BacklinkAuditPage'
+import { ReportsHistoryPage } from '@/pages/ReportsHistoryPage'
+import { ConfigurationPage } from '@/pages/ConfigurationPage'
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -41,22 +44,22 @@ const router = createBrowserRouter([
   },
   {
     path: "/backlink-audit",
-    element: <PlaceholderPage title="Backlink Audit" />,
+    element: <BacklinkAuditPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {
     path: "/site-audit",
-    element: <PlaceholderPage title="Site Audit" />,
+    element: <SiteAuditPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {
     path: "/reports-history",
-    element: <PlaceholderPage title="Reports History" />,
+    element: <ReportsHistoryPage />,
     errorElement: <RouteErrorBoundary />,
   },
   {
     path: "/configuration",
-    element: <PlaceholderPage title="Configuration" />,
+    element: <ConfigurationPage />,
     errorElement: <RouteErrorBoundary />,
   },
 ]);

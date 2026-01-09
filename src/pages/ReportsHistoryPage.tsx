@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { FileText, Download, ExternalLink, Calendar, Search, Filter, Trash2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { FileText, Download, ExternalLink, Calendar, Search, Filter } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -8,59 +7,16 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api-client";
-import { useSearchStore } from "@/hooks/use-search-store";
 import type { ReportHistoryItem } from "@shared/types";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 export function ReportsHistoryPage() {
   const [reports, setReports] = useState<ReportHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
-  const setDomain = useSearchStore(s => s.setDomain);
-  const setKeyword = useSearchStore(s => s.setKeyword);
   useEffect(() => {
     api<ReportHistoryItem[]>('/api/reports/history')
       .then(setReports)
-      .catch(() => toast.error("Failed to load history"))
       .finally(() => setLoading(false));
   }, []);
-  const handleViewReport = (report: ReportHistoryItem) => {
-    const { type, domain } = report;
-    switch (type) {
-      case 'Domain Overview':
-        setDomain(domain);
-        navigate('/');
-        break;
-      case 'Traffic Analytics':
-        setDomain(domain);
-        navigate('/traffic-analytics');
-        break;
-      case 'Keyword Magic':
-        setKeyword(domain); 
-        navigate('/keyword-research');
-        break;
-      case 'Local SEO':
-        setDomain(domain);
-        navigate('/local-seo');
-        break;
-      case 'Site Audit':
-        setDomain(domain);
-        navigate('/site-audit');
-        break;
-      case 'Backlink Audit':
-        setDomain(domain);
-        navigate('/backlink-audit');
-        break;
-      default:
-        setDomain(domain);
-        navigate('/');
-    }
-    toast.success(`Opening ${type} for ${domain}`);
-  };
-  const handleDelete = (id: string) => {
-    setReports(prev => prev.filter(r => r.id !== id));
-    toast.info("Report removed from history");
-  };
   return (
     <DashboardLayout>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
@@ -113,14 +69,8 @@ export function ReportsHistoryPage() {
                         ))}
                       </TableRow>
                     ))
-                  ) : reports.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center py-20 text-muted-foreground">
-                        No reports found in your history.
-                      </TableCell>
-                    </TableRow>
                   ) : reports.map((report) => (
-                    <TableRow key={report.id} className="hover:bg-accent/20 transition-colors group">
+                    <TableRow key={report.id} className="hover:bg-accent/20 transition-colors">
                       <TableCell className="font-bold">{report.domain}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
@@ -140,25 +90,9 @@ export function ReportsHistoryPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0"
-                            disabled={report.status !== 'Completed'}
-                            onClick={() => handleViewReport(report)}
-                          >
-                            <ExternalLink className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
-                            onClick={() => handleDelete(report.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
+                        <Button variant="ghost" size="sm" className="h-8 w-8 p-0" disabled={report.status !== 'Completed'}>
+                          <ExternalLink className="h-4 w-4" />
+                        </Button>
                       </TableCell>
                     </TableRow>
                   ))}

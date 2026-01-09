@@ -91,3 +91,45 @@ export interface TrafficAnalyticsData {
   geoDistribution: GeoStat[];
   historicalTraffic: { date: string; sessions: number }[];
 }
+// Phase 4 Extensions
+export type Severity = 'Error' | 'Warning' | 'Notice';
+export interface SiteAuditIssue {
+  id: string;
+  title: string;
+  severity: Severity;
+  count: number;
+  impact: string;
+  howToFix: string;
+}
+export interface SiteAuditData {
+  domain: string;
+  healthScore: number;
+  crawledPages: number;
+  totalErrors: number;
+  totalWarnings: number;
+  totalNotices: number;
+  issues: SiteAuditIssue[];
+}
+export interface ReferringDomain {
+  domain: string;
+  authority: number;
+  backlinksCount: number;
+  firstSeen: string;
+  category: string;
+}
+export interface BacklinkProfile {
+  domain: string;
+  totalBacklinks: number;
+  referringDomains: number;
+  authorityScore: number;
+  toxicLinks: number;
+  backlinksTrend: { date: string; count: number }[];
+  topReferringDomains: ReferringDomain[];
+}
+export interface ReportHistoryItem {
+  id: string;
+  domain: string;
+  date: string;
+  type: 'Domain Overview' | 'Keyword Magic' | 'Site Audit' | 'Backlink Audit' | 'Traffic Analytics';
+  status: 'Completed' | 'Processing' | 'Failed';
+}

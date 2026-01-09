@@ -1,16 +1,19 @@
 import { Hono } from "hono";
 import type { Env } from './core-utils';
-import { UserEntity, ChatBoardEntity } from "./entities";
-import { ok, bad, notFound, isStr } from './core-utils';
-import type { 
-  DomainStats, 
-  Keyword, 
-  KeywordDetail, 
-  TrafficDataPoint, 
-  IntentType, 
+import { ok, bad } from './core-utils';
+import type {
+  DomainStats,
+  KeywordDetail,
+  TrafficDataPoint,
+  IntentType,
   TrafficAnalyticsData,
   CompetitorOverview,
-  CompetitivePosition
+  CompetitivePosition,
+  SiteAuditData,
+  SiteAuditIssue,
+  BacklinkProfile,
+  ReferringDomain,
+  ReportHistoryItem
 } from "@shared/types";
 function getHash(str: string): number {
   return str.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
@@ -97,18 +100,11 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
   app.get('/api/analyze/traffic', async (c) => {
     const domain = c.req.query('url');
     if (!domain) return bad(c, 'Domain URL is required');
-    const hash = getHash(domain);
-    const seed = (val: number) => ((hash * val) % 1000) / 1000;
     const sources = [
       { name: 'Direct', value: 25, color: '#FF642D' },
       { name: 'Organic Search', value: 45, color: '#2C3E50' },
       { name: 'Social', value: 15, color: '#00D1B2' },
       { name: 'Referral', value: 15, color: '#F39C12' },
-    ];
-    const geoDistribution = [
-      { country: 'United States', code: 'US', percentage: 35, sessions: 120500 },
-      { country: 'United Kingdom', code: 'GB', percentage: 12, sessions: 42300 },
-      { country: 'Germany', code: 'DE', percentage: 8, sessions: 28400 },
     ];
     return ok(c, {
       domain,
@@ -118,9 +114,73 @@ export function userRoutes(app: Hono<{ Bindings: Env }>) {
       totalSessions: 450000,
       sources,
       devices: [{ device: 'Desktop', percentage: 65 }, { device: 'Mobile', percentage: 30 }, { device: 'Tablet', percentage: 5 }],
-      geoDistribution,
+      geoDistribution: [
+        { country: 'United States', code: 'US', percentage: 35, sessions: 120500 },
+        { country: 'United Kingdom', code: 'GB', percentage: 12, sessions: 42300 },
+        { country: 'Germany', code: 'DE', percentage: 8, sessions: 28400 },
+      ],
       historicalTraffic: Array.from({ length: 12 }).map((_, i) => ({ date: `Month ${i+1}`, sessions: 40000 + i * 2000 }))
     });
   });
-  app.get('/api/health', (c) => c.json({ success: true, data: { status: 'healthy' } }));
+  app.get('/api/analyze/site-audit', async (c) => {
+    const domain = c.req.query('url');
+    if (!domain) return bad(c, 'Domain URL is required');
+    const hash = getHash(domain);
+    const seed = (val: number) => ((hash * val) % 1000) / 1000;
+    const issues: SiteAuditIssue[] = [
+      { id: '1', title: 'Broken Internal Links', severity: 'Error', count: Math.floor(seed(1) * 20), impact: 'High', howToFix: 'Identify the 404 links and update them to valid internal destinations.' },
+      { id: '2', title: 'Missing Meta Descriptions', severity: 'Warning', count: Math.floor(seed(2) * 150), impact: 'Medium', howToFix: 'Add unique, keyword-rich meta descriptions to all flagged pages.' },
+      { id: '3', title: 'Missing Alt Text', severity: 'Notice', count: Math.floor(seed(3) * 300), impact: 'Low', howToFix: 'Ensure all descriptive images have appropriate alt attributes for accessibility.' },
+      { id: '4', title: 'Slow Load Time (> 3s)', severity: 'Error', count: Math.floor(seed(4) * 15), impact: 'High', howToFix: 'Optimize images and leverage browser caching to improve Core Web Vitals.' },
+      { id: '5', title: 'Duplicate H1 Tags', severity: 'Warning', count: Math.floor(seed(5) * 45), impact: 'Medium', howToFix: 'Use only one unique H1 tag per page to maintain clear hierarchy.' },
+    ];
+    const score = Math.floor(seed(10) * 30) + 65;
+    return ok(c, {
+      domain,
+      healthScore: score,
+      crawledPages: 1250,
+      totalErrors: issues.filter(i => i.severity === 'Error').reduce((acc, i) => acc + i.count, 0),
+      totalWarnings: issues.filter(i => i.severity === 'Warning').reduce((acc, i) => acc + i.count, 0),
+      totalNotices: issues.filter(i => i.severity === 'Notice').reduce((acc, i) => acc + i.count, 0),
+      issues
+    });
+  });
+  app.get('/api/analyze/backlinks', async (c) => {
+    const domain = c.req.query('url');
+    if (!domain) return bad(c, 'Domain URL is required');
+    const hash = getHash(domain);
+    const seed = (val: number) => ((hash * val) % 1000) / 1000;
+    const referring: ReferringDomain[] = ['Forbes.com', 'TechCrunch', 'TheVerge', 'BusinessInsider', 'GitHub', 'Medium'].map((d, i) => {
+      const s = seed(i + 20);
+      return {
+        domain: d,
+        authority: Math.floor(s * 20) + 75,
+        backlinksCount: Math.floor(s * 1000) + 50,
+        firstSeen: '2023-01-' + (i + 1),
+        category: i % 2 === 0 ? 'Editorial' : 'Technology'
+      };
+    });
+    return ok(c, {
+      domain,
+      totalBacklinks: 1250000,
+      referringDomains: 4200,
+      authorityScore: 78,
+      toxicLinks: 12,
+      backlinksTrend: Array.from({ length: 12 }).map((_, i) => ({
+        date: `2024-${(i + 1).toString().padStart(2, '0')}`,
+        count: 1000000 + i * 25000 + Math.floor(seed(i) * 10000)
+      })),
+      topReferringDomains: referring
+    });
+  });
+  app.get('/api/reports/history', async (c) => {
+    const history: ReportHistoryItem[] = [
+      { id: '1', domain: 'apple.com', date: '2025-05-10', type: 'Domain Overview', status: 'Completed' },
+      { id: '2', domain: 'google.com', date: '2025-05-09', type: 'Site Audit', status: 'Completed' },
+      { id: '3', domain: 'tesla.com', date: '2025-05-08', type: 'Keyword Magic', status: 'Completed' },
+      { id: '4', domain: 'openai.com', date: '2025-05-07', type: 'Backlink Audit', status: 'Failed' },
+      { id: '5', domain: 'github.com', date: '2025-05-07', type: 'Traffic Analytics', status: 'Completed' },
+    ];
+    return ok(c, history);
+  });
 }
